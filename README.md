@@ -33,5 +33,6 @@ A client-side, bilingual (**Arabic RTL / English LTR**) web application for prel
 
 ```text
 parkinsons-multimodal-screening/
-├── index.html      # Complete standalone application (HTML5, CSS3, Vanilla JS)
+├── index.html      # GitHub Pages entry point
+├── parkinsons_screening.html # Complete standalone application
 └── README.md       # Project documentation
