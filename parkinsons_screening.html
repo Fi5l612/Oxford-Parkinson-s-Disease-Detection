@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroVoice & Motor AI | منصة الفحص الذكي لمرض باركنسون</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    html[lang="ar"] body {
+      font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif;
+    }
+    html[lang="en"] body {
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+    }
+    body {
+      background-color: #f8fafc;
+      color: #0f172a;
+      transition: background-color 0.2s ease;
+    }
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-variant-numeric: tabular-nums;
+    }
+    canvas.interactive-pad {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+    #gauge-arc {
+      transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.4s ease;
+    }
+    .tap-pad-active {
+      transform: scale(0.96);
+      box-shadow: inset 0 4px 14px rgba(15, 23, 42, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Academic & Medical Disclaimer Banner -->
+  <div class="bg-amber-50 border-b border-amber-200 text-amber-950 px-4 py-2 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex items-center justify-center gap-2 text-center">
+      <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+      </svg>
+      <span id="disclaimer-banner-text">
+        <strong>تنويه طبي وأكاديمي:</strong> أداة مسحية ذكية لأغراض البحث والتقييم الأولي متعدد الوسائط، ولا تُعد بديلاً عن التشخيص الطبي السريري لدى طبيب الأعصاب المختص.
+      </span>
+    </div>
+  </div>
+
+  <!-- Sticky Header with Instant AR / EN Language Toggle -->
+  <header class="sticky top-0 z-40 bg-gradient-to-l from-slate-900 via-slate-800 to-teal-950 text-white shadow-md border-b border-slate-700/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-teal-500/20 border border-teal-400/40 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.348 14.651a3.75 3.75 0 010-5.303m5.304 0a3.75 3.75 0 010 5.303m-7.425 2.122a6.75 6.75 0 010-9.546m9.546 0a6.75 6.75 0 010 9.546M5.106 18.894c-3.808-3.808-3.808-9.98 0-13.789m13.788 0c3.808 3.808 3.808 9.981 0 13.79M12 12h.008v.007H12V12zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 id="header-title" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">منصة الفحص الذكي لمرض باركنسون</h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-teal-500/20 text-teal-300 border border-teal-400/30">NeuroVoice & Motor AI</span>
+          </div>
+          <p id="header-subtitle" class="text-slate-300 text-xs mt-0.5">فحص متدرج بـ 3 اختبارات تفاعلية معايرة + تدريب مباشر على بيانات Kaggle Oxford (22 مؤشر صوتي)</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 self-end md:self-auto">
+        <span id="header-model-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700 text-xs text-slate-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="header-model-badge-text">نموذج Kaggle المتوازن نشط</span>
+        </span>
+
+        <!-- Instant Bilingual Language Switcher Button -->
+        <button id="lang-toggle-btn" type="button" onclick="toggleLanguage()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm transition-all cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 008.716-6.747M12 21a9.004 9.004 0 01-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 017.843 4.582M12 3a8.997 8.997 0 00-7.843 4.582m15.686 0A11.953 11.953 0 0112 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0121 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0112 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 013 12c0-1.605.42-3.113 1.157-4.418" />
+          </svg>
+          <span id="lang-toggle-label">EN | English</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Top Multi-Modal Status Pills Banner -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <span data-i18n="topBannerTitle" class="text-xs font-extrabold text-slate-700 px-1">حالة الاختبارات الثلاثة:</span>
+
+        <span id="top-pill-voice" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="top-pill-voice-text">1. الصوت: لم يُجرَ بعد</span>
+        </span>
+
+        <span id="top-pill-spiral" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="top-pill-spiral-text">2. الحلزون: لم يُجرَ بعد</span>
+        </span>
+
+        <span id="top-pill-tapping" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="top-pill-tapping-text">3. النقر: لم يُجرَ بعد</span>
+        </span>
+      </div>
+
+      <div class="flex items-center justify-between lg:justify-end gap-3 pt-2 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+        <div class="flex items-center gap-2">
+          <span data-i18n="topBannerFusedLabel" class="text-xs font-bold text-slate-500">المؤشر المدمج:</span>
+          <span id="top-banner-fused-score" class="mono-num text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600">—</span>
+        </div>
+        <button type="button" onclick="resetAllModalities()" data-i18n="resetAllBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+          إعادة تعيين الكل
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 5-Tab Navigation Bar -->
+    <nav class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-200/90 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
+      <button id="main-tab-btn-interactive" onclick="switchMainTab('interactive')" class="py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-slate-900 text-white shadow-sm cursor-pointer">
+        1. الفحص التفاعلي (3 طرق)
+      </button>
+      <button id="main-tab-btn-train" onclick="switchMainTab('train')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100 cursor-pointer">
+        2. تدريب بيانات Kaggle
+      </button>
+      <button id="main-tab-btn-manual" onclick="switchMainTab('manual')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100 cursor-pointer">
+        3. المؤشرات الـ 22 يدوياً
+      </button>
+      <button id="main-tab-btn-text" onclick="switchMainTab('text')" class="py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100 cursor-pointer">
+        4. محلل النصوص والأسطر
+      </button>
+      <button id="main-tab-btn-file" onclick="switchMainTab('file')" class="col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100 cursor-pointer">
+        5. الفحص الجماعي CSV
+      </button>
+    </nav>
+
+    <!-- Primary Content Grid (Left 7 Cols Active Workspace + Right 5 Cols Sticky Explainability Sidebar) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ================================================================= -->
+      <!-- LEFT COLUMN (7 COLS): ACTIVE TAB CONTENT                          -->
+      <!-- ================================================================= -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- TAB 1: INTERACTIVE MULTI-MODAL SCREENING (3 CALIBRATED TESTS)   -->
+        <!-- =============================================================== -->
+        <div id="main-panel-interactive" class="space-y-5">
+
+          <!-- 3-Step Sequential Stepper -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="step-btn-1" onclick="selectInteractiveTest(1)" class="flex items-center justify-between p-3.5 rounded-2xl border-2 border-teal-600 bg-white shadow-sm text-start transition-all cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span id="step-num-1" class="w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <div data-i18n="step1Title" class="text-xs sm:text-sm font-extrabold text-slate-900">الفحص الصوتي المباشر</div>
+                  <div data-i18n="step1Sub" class="text-[11px] text-slate-500">تحليل نبرة الصوت بالميكروفون</div>
+                </div>
+              </div>
+              <span id="step-badge-1" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">لم يُجرَ بعد</span>
+            </button>
+
+            <button id="step-btn-2" onclick="selectInteractiveTest(2)" class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-start transition-all cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span id="step-num-2" class="w-8 h-8 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <div data-i18n="step2Title" class="text-xs sm:text-sm font-extrabold text-slate-900">الرسم الحلزوني الحركي</div>
+                  <div data-i18n="step2Sub" class="text-[11px] text-slate-500">رصد رعاش اليد 4–7Hz</div>
+                </div>
+              </div>
+              <span id="step-badge-2" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">لم يُجرَ بعد</span>
+            </button>
+
+            <button id="step-btn-3" onclick="selectInteractiveTest(3)" class="flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-start transition-all cursor-pointer">
+              <div class="flex items-center gap-2.5">
+                <span id="step-num-3" class="w-8 h-8 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <div data-i18n="step3Title" class="text-xs sm:text-sm font-extrabold text-slate-900">النقر الإيقاعي</div>
+                  <div data-i18n="step3Sub" class="text-[11px] text-slate-500">قياس السرعة والتيبس</div>
+                </div>
+              </div>
+              <span id="step-badge-3" class="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0">لم يُجرَ بعد</span>
+            </button>
+          </div>
+
+          <!-- TEST 1: LIVE MICROPHONE ACOUSTIC SCREENING -->
+          <div id="test-card-1" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span data-i18n="test1Tag" class="px-2.5 py-0.5 rounded-lg bg-teal-600 text-white text-xs font-extrabold">الاختبار 1</span>
+                  <h3 data-i18n="test1Heading" class="text-base sm:text-lg font-extrabold text-slate-900">الفحص الصوتي المباشر عبر الميكروفون</h3>
+                </div>
+                <p data-i18n="test1Desc" class="text-xs text-slate-500 mt-1">انطق حرف مدّ متواصل ("آااا...") بنبرة مريحة لمدة 5 ثوانٍ. مزوّد ببوابة عزل ضوضاء وتصحيح استيفاء فرعي لمنع القراءات الكاذبة.</p>
+              </div>
+              <button type="button" onclick="selectInteractiveTest(2)" data-i18n="nextToTest2" class="self-start sm:self-auto text-xs font-bold text-teal-700 hover:text-teal-800 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 transition shrink-0 cursor-pointer">
+                الانتقال للاختبار 2 ←
+              </button>
+            </div>
+
+            <!-- Live Oscilloscope -->
+            <div class="mt-4 rounded-2xl bg-slate-900 border border-slate-800 p-4 shadow-inner">
+              <div class="flex items-center justify-between text-xs mb-2">
+                <div class="flex items-center gap-2">
+                  <span id="mic-status-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
+                  <span id="mic-status-text" class="font-bold text-slate-300">جاهز للتسجيل الصوتي (لم يُجرَ الفحص بعد)</span>
+                </div>
+                <span id="mic-timer" class="mono-num text-sm font-bold text-teal-400 bg-slate-800 px-2.5 py-0.5 rounded-lg border border-slate-700">05.0s</span>
+              </div>
+
+              <div class="w-full h-36 rounded-xl bg-slate-950/90 border border-slate-800/80 overflow-hidden">
+                <canvas id="mic-oscilloscope" class="w-full h-full block"></canvas>
+              </div>
+
+              <div class="mt-3 flex items-center gap-3">
+                <span data-i18n="signalLevel" class="text-[11px] font-bold text-slate-400 shrink-0">مستوى الإشارة:</span>
+                <div class="flex-1 h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="mic-volume-bar" class="h-full bg-gradient-to-l from-teal-400 to-emerald-400 rounded-full transition-all duration-75" style="width: 0%"></div>
+                </div>
+                <span id="mic-db-label" class="mono-num text-[11px] text-slate-400 w-14 text-end">-60 dB</span>
+              </div>
+            </div>
+
+            <!-- Controls & Calibrated Simulation Buttons -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+              <button id="btn-start-mic" type="button" onclick="toggleMicRecording()" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+                </svg>
+                <span id="btn-start-mic-text">بدء التسجيل الصوتي (5 ثوانٍ)</span>
+              </button>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="simulateVoiceCapture('healthy')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                  <span data-i18n="simVoiceHealthy">محاكاة صوت سليم (~15%)</span>
+                </button>
+                <button type="button" onclick="simulateVoiceCapture('parkinsons')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                  <span data-i18n="simVoicePD">محاكاة صوت باركنسون (~86%)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Acoustic Metrics Readout -->
+            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiFoTitle" class="text-[11px] font-bold text-slate-500">التردد الأساسي (Fo)</div>
+                <div id="mic-kpi-fo" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— Hz</div>
+                <div data-i18n="kpiFoNorm" class="text-[10px] text-slate-400">الطبيعي: 85–255 Hz</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiJitterTitle" class="text-[11px] font-bold text-slate-500">تذبذب التردد (Jitter)</div>
+                <div id="mic-kpi-jitter" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— %</div>
+                <div data-i18n="kpiJitterNorm" class="text-[10px] text-slate-400">الطبيعي: &lt; 0.70%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiShimmerTitle" class="text-[11px] font-bold text-slate-500">تذبذب السعة (Shimmer)</div>
+                <div id="mic-kpi-shimmer" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— %</div>
+                <div data-i18n="kpiShimmerNorm" class="text-[10px] text-slate-400">الطبيعي: &lt; 5.0%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiHnrTitle" class="text-[11px] font-bold text-slate-500">نقاء التوافقيات (HNR)</div>
+                <div id="mic-kpi-hnr" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— dB</div>
+                <div data-i18n="kpiHnrNorm" class="text-[10px] text-slate-400">الطبيعي: &gt; 13 dB</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEST 2: SPIRAL & WAVE MOTOR DRAWING TEST -->
+          <div id="test-card-2" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span data-i18n="test2Tag" class="px-2.5 py-0.5 rounded-lg bg-indigo-600 text-white text-xs font-extrabold">الاختبار 2</span>
+                  <h3 data-i18n="test2Heading" class="text-base sm:text-lg font-extrabold text-slate-900">اختبار الرسم الحلزوني والتموجات الحركي</h3>
+                </div>
+                <p data-i18n="test2Desc" class="text-xs text-slate-500 mt-1">تتبّع الخط المتقطع بالفأرة أو اللمس. تمت معايرته ليعتبر الانحراف الطفيف (&le; 17px) طبيعياً ويرصد فقط الرعاش الترددي الحقيقي (4–7Hz).</p>
+              </div>
+              <button type="button" onclick="selectInteractiveTest(3)" data-i18n="nextToTest3" class="self-start sm:self-auto text-xs font-bold text-teal-700 hover:text-teal-800 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 transition shrink-0 cursor-pointer">
+                الانتقال للاختبار 3 ←
+              </button>
+            </div>
+
+            <!-- Template Switcher & Simulations -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                <button id="btn-shape-spiral" type="button" onclick="setDrawingShape('spiral')" data-i18n="shapeSpiral" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer">
+                  حلزون أرخميدس (Spiral)
+                </button>
+                <button id="btn-shape-wave" type="button" onclick="setDrawingShape('wave')" data-i18n="shapeWave" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                  موجة جيبية (Sine Wave)
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="simulateDrawing('healthy')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                  <span data-i18n="simDrawHealthy">محاكاة رسم سليم (~14%)</span>
+                </button>
+                <button type="button" onclick="simulateDrawing('parkinsons')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                  <span data-i18n="simDrawPD">محاكاة رسم برعاش 5Hz (~84%)</span>
+                </button>
+                <button type="button" onclick="clearDrawingCanvas()" data-i18n="clearCanvasBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+                  مسح اللوحة
+                </button>
+              </div>
+            </div>
+
+            <!-- Drawing Canvas -->
+            <div class="mt-3 relative rounded-2xl border-2 border-slate-200 bg-slate-50 overflow-hidden">
+              <div class="absolute top-3 start-3 z-10 flex flex-wrap items-center gap-3 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-200 text-[11px] font-bold">
+                <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span data-i18n="legendGreen">ضمن النطاق (&le;17px)</span></span>
+                <span class="inline-flex items-center gap-1 text-amber-700"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span data-i18n="legendAmber">انحراف متوسط</span></span>
+                <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span><span data-i18n="legendRose">تذبذب/انحراف عالٍ</span></span>
+              </div>
+              <div class="w-full h-72 sm:h-80">
+                <canvas id="spiral-canvas" class="interactive-pad w-full h-full block cursor-crosshair"></canvas>
+              </div>
+            </div>
+
+            <!-- Kinematic Metrics -->
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiErrTitle" class="text-[11px] font-bold text-slate-500">متوسط الانحراف</div>
+                <div id="spiral-kpi-error" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— px</div>
+                <div data-i18n="kpiErrNorm" class="text-[10px] text-slate-400">الطبيعي: &le; 17 px</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiTremorTitle" class="text-[11px] font-bold text-slate-500">مؤشر الرعاش (4–7Hz)</div>
+                <div id="spiral-kpi-tremor" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+                <div data-i18n="kpiTremorNorm" class="text-[10px] text-slate-400">الطبيعي: &lt; 2.8 / 10</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiVelTitle" class="text-[11px] font-bold text-slate-500">سرعة الرسم</div>
+                <div id="spiral-kpi-velocity" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— px/s</div>
+                <div data-i18n="kpiVelNorm" class="text-[10px] text-slate-400">الطبيعي: &gt; 90 px/s</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiSmoothTitle" class="text-[11px] font-bold text-slate-500">نعومة المسار</div>
+                <div id="spiral-kpi-smooth" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— %</div>
+                <div data-i18n="kpiSmoothNorm" class="text-[10px] text-slate-400">الطبيعي: &gt; 72%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TEST 3: FINGER TAPPING & KEYSTROKE DYNAMICS -->
+          <div id="test-card-3" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span data-i18n="test3Tag" class="px-2.5 py-0.5 rounded-lg bg-sky-600 text-white text-xs font-extrabold">الاختبار 3</span>
+                  <h3 data-i18n="test3Heading" class="text-base sm:text-lg font-extrabold text-slate-900">اختبار النقر الإيقاعي وديناميكية لوحة المفاتيح</h3>
+                </div>
+                <p data-i18n="test3Desc" class="text-xs text-slate-500 mt-1">انقر بالتناوب وبإيقاع ثابت على مفتاحي [F] و [J] أو الزرين أدناه لمدة 15 ثانية. معدل 3–7Hz وتباين &le;22% يُعدان طبيعيين.</p>
+              </div>
+              <button type="button" onclick="selectInteractiveTest(1)" data-i18n="backToTest1" class="self-start sm:self-auto text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 transition shrink-0 cursor-pointer">
+                العودة للاختبار 1
+              </button>
+            </div>
+
+            <!-- Duration & Simulation Buttons -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2">
+                <span data-i18n="durationLabel" class="text-xs font-bold text-slate-600">المدة:</span>
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200">
+                  <button type="button" onclick="setTappingDuration(10)" id="tap-dur-10" class="tap-dur-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">10s</button>
+                  <button type="button" onclick="setTappingDuration(15)" id="tap-dur-15" class="tap-dur-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer">15s</button>
+                  <button type="button" onclick="setTappingDuration(20)" id="tap-dur-20" class="tap-dur-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer">20s</button>
+                </div>
+                <span id="tapping-countdown" class="mono-num text-sm font-extrabold px-3 py-1 rounded-xl bg-slate-900 text-teal-400">15.0s</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="simulateTapping('healthy')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                  <span data-i18n="simTapHealthy">محاكاة نقر سليم (~14%)</span>
+                </button>
+                <button type="button" onclick="simulateTapping('parkinsons')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                  <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                  <span data-i18n="simTapPD">محاكاة بطء حركي (~83%)</span>
+                </button>
+                <button type="button" onclick="resetTappingTest()" data-i18n="resetTapBtn" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition cursor-pointer">
+                  إعادة الضبط
+                </button>
+              </div>
+            </div>
+
+            <!-- Interactive Pads -->
+            <div class="mt-4 grid grid-cols-2 gap-4">
+              <button id="tap-pad-left" type="button"
+                onpointerdown="handlePadDown('L', event)"
+                onpointerup="handlePadUp('L', event)"
+                onpointerleave="handlePadUp('L', event)"
+                class="interactive-pad h-28 sm:h-32 rounded-2xl bg-gradient-to-b from-slate-800 to-slate-900 hover:from-slate-700 hover:to-slate-800 text-white border-2 border-slate-700 shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer">
+                <span class="mono-num text-2xl sm:text-3xl font-extrabold text-teal-400">[ F ]</span>
+                <span data-i18n="leftFingerLabel" class="text-xs sm:text-sm font-bold">إصبع أيسر (Left Tap)</span>
+                <span data-i18n="tapAltHint" class="text-[10px] text-slate-400">اضغط بالتناوب</span>
+              </button>
+
+              <button id="tap-pad-right" type="button"
+                onpointerdown="handlePadDown('R', event)"
+                onpointerup="handlePadUp('R', event)"
+                onpointerleave="handlePadUp('R', event)"
+                class="interactive-pad h-28 sm:h-32 rounded-2xl bg-gradient-to-b from-teal-900 to-slate-900 hover:from-teal-800 hover:to-slate-800 text-white border-2 border-teal-700/80 shadow-md flex flex-col items-center justify-center gap-1 transition-all cursor-pointer">
+                <span class="mono-num text-2xl sm:text-3xl font-extrabold text-emerald-400">[ J ]</span>
+                <span data-i18n="rightFingerLabel" class="text-xs sm:text-sm font-bold">إصبع أيمن (Right Tap)</span>
+                <span data-i18n="tapAltHint" class="text-[10px] text-slate-400">اضغط بالتناوب</span>
+              </button>
+            </div>
+
+            <!-- Live ITI Timeline -->
+            <div class="mt-4 rounded-xl bg-slate-50 border border-slate-200/90 p-3">
+              <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1.5">
+                <span data-i18n="itiChartTitle">مخطط الفواصل الزمنية بين النقرات (Inter-Tap Interval ms)</span>
+                <span id="tap-total-counter" class="mono-num text-slate-800">عدد النقرات: 0</span>
+              </div>
+              <div class="w-full h-24 bg-white rounded-lg border border-slate-200/70 overflow-hidden">
+                <canvas id="tapping-chart-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <!-- Tapping Metrics -->
+            <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiTapFreqTitle" class="text-[11px] font-bold text-slate-500">معدل النقر (Hz)</div>
+                <div id="tap-kpi-freq" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— Hz</div>
+                <div data-i18n="kpiTapFreqNorm" class="text-[10px] text-slate-400">الطبيعي: 3.0–7.0 Hz</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiTapCvTitle" class="text-[11px] font-bold text-slate-500">تباين الإيقاع (CV%)</div>
+                <div id="tap-kpi-cv-val" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— %</div>
+                <div data-i18n="kpiTapCvNorm" class="text-[10px] text-slate-400">الطبيعي: &le; 22%</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiTapDwellTitle" class="text-[11px] font-bold text-slate-500">مدة الضغط (Dwell)</div>
+                <div id="tap-kpi-dwell" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— ms</div>
+                <div data-i18n="kpiTapDwellNorm" class="text-[10px] text-slate-400">الطبيعي: 55–145 ms</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div data-i18n="kpiTapFatigueTitle" class="text-[11px] font-bold text-slate-500">تأثير التتابع (Fatigue)</div>
+                <div id="tap-kpi-fatigue" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">— %</div>
+                <div data-i18n="kpiTapFatigueNorm" class="text-[10px] text-slate-400">الطبيعي: &le; 15%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: IN-BROWSER KAGGLE OXFORD DATASET TRAINING                -->
+        <!-- =============================================================== -->
+        <div id="main-panel-train" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 data-i18n="trainHeading" class="text-base sm:text-lg font-extrabold text-slate-900">محرك التدريب الفعلي في المتصفح (Class-Balanced L2)</h3>
+                <span data-i18n="trainBiasBadge" class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">يعالج انحياز 75.4% تلقائياً</span>
+              </div>
+              <p data-i18n="trainDesc" class="text-xs text-slate-500 mt-1">يطبق StandardScaler وموازنة أوزان الفئات (class_weight='balanced') مع تنظيم L2 لتحديث أوزان التنبؤ في الموقع لحظياً.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="trainOnEmbeddedOxfordDataset()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+                </svg>
+                <span data-i18n="trainEmbeddedBtn">تدريب على بيانات Oxford المدمجة</span>
+              </button>
+
+              <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm cursor-pointer transition">
+                <svg class="w-4 h-4 text-teal-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+                <span data-i18n="trainUploadBtn">رفع ملف Kaggle للتدريب (.csv/.data)</span>
+                <input type="file" accept=".csv,.data,.txt" class="hidden" onchange="handleTrainFileUpload(event)" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Training Metrics KPI Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div data-i18n="trainKpiSamples" class="text-[11px] font-bold text-slate-500">حجم بيانات التدريب</div>
+              <div id="train-kpi-samples" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+              <div id="train-kpi-balance" class="text-[10px] text-slate-400">class_weight='balanced'</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div data-i18n="trainKpiBalAcc" class="text-[11px] font-bold text-slate-500">الدقة المتوازنة (Balanced)</div>
+              <div id="train-kpi-bal-acc" class="mono-num text-base font-extrabold text-teal-700 mt-0.5">—</div>
+              <div data-i18n="trainKpiBalAccSub" class="text-[10px] text-slate-400">متوسط الحساسية والتحديد</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div data-i18n="trainKpiRecall" class="text-[11px] font-bold text-slate-500">حساسية المصابين (Recall)</div>
+              <div id="train-kpi-recall" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+              <div data-i18n="trainKpiRecallSub" class="text-[10px] text-slate-400">اكتشاف حالات باركنسون</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div data-i18n="trainKpiSpec" class="text-[11px] font-bold text-slate-500">تحديد السليمين (Specificity)</div>
+              <div id="train-kpi-spec" class="mono-num text-base font-extrabold text-emerald-700 mt-0.5">—</div>
+              <div data-i18n="trainKpiSpecSub" class="text-[10px] text-slate-400">منع الإنذار الكاذب</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div data-i18n="trainKpiAuc" class="text-[11px] font-bold text-slate-500">مساحة ROC-AUC</div>
+              <div id="train-kpi-auc" class="mono-num text-base font-extrabold text-indigo-700 mt-0.5">—</div>
+              <div data-i18n="trainKpiAucSub" class="text-[10px] text-slate-400">قدرة التمييز الكلية</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+              <div data-i18n="trainKpiCalib" class="text-[11px] font-bold text-slate-500">معايرة (سليم / مصاب)</div>
+              <div id="train-kpi-calib" class="mono-num text-sm font-extrabold text-slate-900 mt-1">—</div>
+              <div data-i18n="trainKpiCalibSub" class="text-[10px] text-slate-400">تحقق عدم الانحياز</div>
+            </div>
+          </div>
+
+          <!-- Loss Curve & Top Learned Weights -->
+          <div class="space-y-4">
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 data-i18n="lossCurveTitle" class="text-xs font-extrabold text-slate-800">منحنى تناقص دالة الخسارة الموزونة (Weighted Log-Loss Curve)</h4>
+                <span class="mono-num text-[11px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">350 Epochs | L2=0.15</span>
+              </div>
+              <div class="w-full h-44 bg-white rounded-xl border border-slate-200 overflow-hidden">
+                <canvas id="training-loss-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 data-i18n="learnedWeightsTitle" class="text-xs font-extrabold text-slate-800">أعلى 8 أوزان متعلّمة في النموذج النشط (Learned Coefficients)</h4>
+                <span data-i18n="per1SdLabel" class="text-[10px] text-slate-500">لكل انحراف معياري (1 SD)</span>
+              </div>
+              <div id="learned-weights-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: MANUAL 22 BIOMARKERS FORM                                -->
+        <!-- =============================================================== -->
+        <div id="main-panel-manual" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 data-i18n="manualHeading" class="text-base sm:text-lg font-extrabold text-slate-900">الإدخال اليدوي للمؤشرات الصوتية الـ 22 (Oxford Biomarkers)</h3>
+              <p data-i18n="manualDesc" class="text-xs text-slate-500 mt-0.5">اختبر أوزان النموذج المدرب عبر تحميل عينة سليمة أو عينة مصابة أو إدخال قياساتك الخاصة</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="loadPreset('healthy')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span data-i18n="loadHealthyBtn">عينة سليمة (Healthy)</span>
+              </button>
+              <button type="button" onclick="loadPreset('parkinsons')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                <span class="w-2 h-2 rounded-full bg-rose-600"></span>
+                <span data-i18n="loadPDBtn">عينة مصاب (PD)</span>
+              </button>
+              <button type="button" onclick="loadPreset('baseline')" data-i18n="resetManualBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
+                إعادة ضبط
+              </button>
+            </div>
+          </div>
+
+          <form id="biomarkers-form" onsubmit="event.preventDefault(); runManualPrediction();" class="mt-4 space-y-5">
+            <div id="feature-groups-container" class="space-y-5"></div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+              <button type="submit" data-i18n="runManualBtn" class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition cursor-pointer">
+                فحص المؤشرات الصوتية الـ 22
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: SMART TEXT & CSV ROW PARSER                              -->
+        <!-- =============================================================== -->
+        <div id="main-panel-text" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100">
+            <div>
+              <h3 data-i18n="textHeading" class="text-base sm:text-lg font-extrabold text-slate-900">المحلل الذكي للنصوص وأسطر البيانات (Text & Row Parser)</h3>
+              <p data-i18n="textDesc" class="text-xs text-slate-500 mt-0.5">الصق سطر CSV من ملف Kaggle أو اكتب نصاً طبياً يتضمن أسماء المؤشرات وقيمها.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="fillSampleText('csv_healthy')" data-i18n="sampleCsvHealthy" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
+                لصق سطر CSV سليم
+              </button>
+              <button type="button" onclick="fillSampleText('clinical_pd')" data-i18n="sampleTextPD" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                لصق تقرير نصي لحالة مصابة
+              </button>
+            </div>
+          </div>
+
+          <textarea id="smart-text-input" rows="4" class="w-full rounded-xl border border-slate-300 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 p-3.5 text-sm text-slate-800" placeholder="Example: Fo=197.076, Jitter=0.00289, Shimmer=0.01098, HNR=26.775, PPE=0.085569"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <span data-i18n="textHelperNote" class="text-xs text-slate-500">يستكمل المؤشرات غير المذكورة بالقيم المرجعية المتوازنة تلقائياً.</span>
+            <button type="button" onclick="parseAndPredictText()" data-i18n="parseTextBtn" class="px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition cursor-pointer">
+              استخراج القيم وفحص الحالة
+            </button>
+          </div>
+
+          <div id="text-parse-summary" class="hidden pt-4 border-t border-slate-100 space-y-2">
+            <div id="parse-mode-badge" class="inline-block text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"></div>
+            <div id="parsed-badges-list" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 bg-slate-50 rounded-xl border border-slate-200/70"></div>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: BATCH CSV / DATA EVALUATION & EXPORT                     -->
+        <!-- =============================================================== -->
+        <div id="main-panel-file" class="hidden space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 data-i18n="fileHeading" class="text-base sm:text-lg font-extrabold text-slate-900">الفحص الجماعي للملفات (CSV / DATA Batch Evaluation)</h3>
+                <p data-i18n="fileDesc" class="text-xs text-slate-500 mt-0.5">ارفع ملف parkinsons.data أو .csv لتقييم جميع الحالات ومقارنتها بعمود status</p>
+              </div>
+              <button type="button" onclick="loadDemoBatchDataset()" data-i18n="loadDemoBatchBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition self-start sm:self-auto cursor-pointer">
+                اختبار على مجموعة Oxford المدمجة
+              </button>
+            </div>
+
+            <div id="drop-zone" onclick="document.getElementById('batch-file-input').click()" class="mt-4 border-2 border-dashed border-slate-300 hover:border-teal-500 bg-slate-50/70 hover:bg-teal-50/30 rounded-2xl p-7 text-center cursor-pointer transition-all">
+              <input id="batch-file-input" type="file" accept=".csv,.data,.txt" class="hidden" onchange="handleFileSelect(event)" />
+              <p data-i18n="dropzoneTitle" class="text-sm font-extrabold text-slate-800">اسحب وأفلت ملف البيانات هنا، أو انقر لاختيار ملف (.csv / .data)</p>
+              <p data-i18n="dropzoneSub" class="text-xs text-slate-500 mt-1">يستخدم أوزان النموذج المدرب حالياً لحساب الاحتمالية والدقة الكلية.</p>
+            </div>
+          </div>
+
+          <div id="batch-results-container" class="hidden space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div data-i18n="kpiBatchTotal" class="text-xs font-bold text-slate-500">إجمالي الحالات</div>
+                <div id="kpi-total" class="mono-num text-xl font-extrabold text-slate-900 mt-1">0</div>
+                <div id="kpi-filename" class="text-[11px] text-slate-400 mt-1 truncate"></div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-rose-200/80">
+                <div data-i18n="kpiBatchPos" class="text-xs font-bold text-rose-700">مؤشرات باركنسون (1)</div>
+                <div id="kpi-positive" class="mono-num text-xl font-extrabold text-rose-600 mt-1">0</div>
+                <div id="kpi-positive-pct" class="text-[11px] text-rose-600/80 mt-1">0%</div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-200/80">
+                <div data-i18n="kpiBatchNeg" class="text-xs font-bold text-emerald-700">سليم / طبيعي (0)</div>
+                <div id="kpi-negative" class="mono-num text-xl font-extrabold text-emerald-600 mt-1">0</div>
+                <div id="kpi-negative-pct" class="text-[11px] text-emerald-600/80 mt-1">0%</div>
+              </div>
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                <div data-i18n="kpiBatchAcc" class="text-xs font-bold text-slate-500">دقة المطابقة</div>
+                <div id="kpi-accuracy" class="mono-num text-xl font-extrabold text-slate-900 mt-1">—</div>
+                <div id="kpi-accuracy-note" class="text-[11px] text-slate-400 mt-1"></div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+              <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <h4 data-i18n="batchTableTitle" class="text-sm font-extrabold text-slate-900">جدول نتائج الفحص</h4>
+                  <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-xl text-xs">
+                    <span data-i18n="batchThrLabel" class="font-bold text-slate-700">عتبة الملف:</span>
+                    <input id="batch-threshold-slider" type="range" min="0.15" max="0.85" step="0.01" value="0.50" oninput="onBatchThresholdChange(this.value)" class="w-24 accent-teal-600 cursor-pointer" />
+                    <span id="batch-threshold-label" class="mono-num font-bold text-slate-900">0.50</span>
+                  </div>
+                </div>
+                <button type="button" onclick="exportBatchCSV()" data-i18n="exportCsvBtn" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm transition cursor-pointer">
+                  تصدير التقرير CSV
+                </button>
+              </div>
+              <div class="overflow-x-auto max-h-[420px]">
+                <table class="w-full text-start border-collapse">
+                  <thead class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-xs font-extrabold text-slate-600">
+                    <tr>
+                      <th class="py-3 px-4">#</th>
+                      <th data-i18n="colName" class="py-3 px-4">المعرّف (Name)</th>
+                      <th data-i18n="colPred" class="py-3 px-4">التشخيص التنبؤي</th>
+                      <th data-i18n="colProb" class="py-3 px-4 w-44">الاحتمالية (%)</th>
+                      <th data-i18n="colActual" class="py-3 px-4">الحالة الفعلية</th>
+                      <th data-i18n="colAction" class="py-3 px-4 text-center">إجراء</th>
+                    </tr>
+                  </thead>
+                  <tbody id="batch-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- RIGHT COLUMN (5 COLS): MULTI-MODAL FUSION & EXPLAINABILITY PANEL  -->
+      <!-- ================================================================= -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
+
+        <!-- MULTI-MODAL COMPOSITE FUSION CARD -->
+        <div class="bg-gradient-to-bl from-slate-900 via-slate-900 to-teal-950 text-white rounded-2xl shadow-md border border-slate-800 p-5">
+          <div class="pb-3 border-b border-slate-800">
+            <h3 data-i18n="fusionHeading" class="text-sm sm:text-base font-extrabold text-white">لوحة الدمج متعدد الوسائط (Multi-Modal Fusion)</h3>
+            <p data-i18n="fusionSub" class="text-[11px] text-slate-400 mt-0.5">يُحتسب المتوسط الموزون فقط من الاختبارات المكتملة فعلياً</p>
+          </div>
+
+          <div class="mt-3.5 flex items-center justify-between bg-slate-800/80 rounded-xl p-3.5 border border-slate-700/80">
+            <div>
+              <div data-i18n="fusionScoreLabel" class="text-xs font-bold text-slate-300">النتيجة المجمّعة الموزونة</div>
+              <div id="fusion-active-count" class="text-[11px] text-slate-400 mt-0.5">لم يُجرَ أي اختبار بعد (0 من 3)</div>
+            </div>
+            <div class="text-end">
+              <div id="fusion-total-score" class="mono-num text-2xl sm:text-3xl font-extrabold text-slate-400">—</div>
+              <div id="fusion-verdict-tag" class="text-[10px] font-bold text-slate-400">بانتظار الفحص</div>
+            </div>
+          </div>
+
+          <div class="mt-3.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="flex items-center gap-2">
+                <span id="mod-voice-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span data-i18n="modVoiceRow" class="font-bold text-slate-200">1. الفحص الصوتي المباشر (45%)</span>
+              </div>
+              <span id="mod-voice-score" class="mono-num font-bold text-slate-400">لم يُجرَ بعد</span>
+            </div>
+
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="flex items-center gap-2">
+                <span id="mod-spiral-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span data-i18n="modSpiralRow" class="font-bold text-slate-200">2. الرسم الحلزوني الحركي (30%)</span>
+              </div>
+              <span id="mod-spiral-score" class="mono-num font-bold text-slate-400">لم يُجرَ بعد</span>
+            </div>
+
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/40 border border-slate-800">
+              <div class="flex items-center gap-2">
+                <span id="mod-tapping-dot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                <span data-i18n="modTappingRow" class="font-bold text-slate-200">3. النقر الإيقاعي (25%)</span>
+              </div>
+              <span id="mod-tapping-score" class="mono-num font-bold text-slate-400">لم يُجرَ بعد</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVE DIAGNOSTIC GAUGE & FEATURE EXPLANATION -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 p-5 sm:p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div>
+              <h3 data-i18n="gaugePanelHeading" class="text-base font-extrabold text-slate-900">تفاصيل نتيجة الفحص النشط</h3>
+              <p id="active-case-label" class="text-xs text-slate-500 mt-0.5">الحالة: بانتظار بدء الفحص</p>
+            </div>
+            <span id="log-odds-badge" class="mono-num text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 border border-slate-200">z = —</span>
+          </div>
+
+          <!-- Semi-Circular Risk Gauge -->
+          <div class="flex flex-col items-center justify-center my-4">
+            <div class="relative w-60 h-32 flex items-end justify-center">
+              <svg viewBox="0 0 220 125" class="w-full h-full overflow-visible">
+                <path d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round" />
+                <path id="gauge-arc" d="M 20 110 A 90 90 0 0 1 200 110" fill="none" stroke="#94a3b8" stroke-width="18" stroke-linecap="round" stroke-dasharray="282.74" stroke-dashoffset="282.74" />
+                <g id="threshold-marker" transform="rotate(0, 110, 110)">
+                  <line x1="110" y1="12" x2="110" y2="28" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" />
+                </g>
+              </svg>
+              <div class="absolute bottom-0.5 text-center">
+                <div id="gauge-percentage" class="mono-num text-3xl sm:text-4xl font-extrabold text-slate-400">—</div>
+                <div data-i18n="gaugeProbSub" class="text-[11px] font-semibold text-slate-500">احتمالية مؤشرات باركنسون</div>
+              </div>
+            </div>
+
+            <!-- Verdict Banner -->
+            <div id="verdict-box" class="w-full mt-3 p-3 rounded-xl border text-center transition-colors bg-slate-50 border-slate-200 text-slate-700">
+              <div class="flex items-center justify-center gap-2">
+                <span id="verdict-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                <span id="verdict-title" class="font-extrabold text-sm">لم يُجرَ الفحص بعد</span>
+              </div>
+              <p id="verdict-subtitle" class="text-xs mt-1 opacity-85">أكمل أحد الاختبارات التفاعلية أو حمّل عينة من بيانات Oxford لعرض التحليل</p>
+            </div>
+          </div>
+
+          <!-- Interactive Classification Threshold Slider -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 mb-4">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <label for="threshold-slider" data-i18n="thresholdSliderLabel" class="text-slate-700">عتبة التصنيف (Threshold)</label>
+              <span id="threshold-value-label" class="mono-num px-2 py-0.5 rounded bg-slate-900 text-white">0.50 (50%)</span>
+            </div>
+            <input id="threshold-slider" type="range" min="0.15" max="0.85" step="0.01" value="0.50" oninput="onThresholdChange(this.value)" class="w-full accent-teal-600 cursor-pointer h-2 bg-slate-200 rounded-lg" />
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+              <span data-i18n="thrLow">0.15 (حساسية عالية)</span>
+              <span data-i18n="thrMid">0.50 (متوازن)</span>
+              <span data-i18n="thrHigh">0.85 (تحديد عالٍ)</span>
+            </div>
+          </div>
+
+          <!-- Top Contributing Features -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 data-i18n="explainHeading" class="text-xs font-extrabold text-slate-800">تفسير العوامل المؤثرة في القرار</h4>
+              <div class="flex items-center gap-2 text-[10px] font-bold">
+                <span class="inline-flex items-center gap-1 text-rose-700"><span class="w-2 h-2 rounded-full bg-rose-500"></span><span data-i18n="riskIncLegend">يرفع الخطر</span></span>
+                <span class="inline-flex items-center gap-1 text-emerald-700"><span class="w-2 h-2 rounded-full bg-emerald-500"></span><span data-i18n="riskDecLegend">سليم / يخفض الخطر</span></span>
+              </div>
+            </div>
+            <div id="top-features-chart" class="space-y-2">
+              <div data-i18n="explainEmpty" class="text-center py-4 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+                ستظهر هنا المؤشرات الأكثر تأثيراً فور إتمام أي فحص
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span data-i18n="footerLeft">NeuroVoice & Motor AI — منصة الفحص الذكي متعدد الوسائط لمرض باركنسون</span>
+      <span data-i18n="footerRight">تنويه: أداة مساندة للبحث الأكاديمي وليست بديلاً عن التشخيص الطبي السريري</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. COMPLETE BILINGUAL DICTIONARY (ARABIC / ENGLISH)
+    // =========================================================================
+    let currentLang = "ar";
+
+    const I18N = {
+      ar: {
+        disclaimerBanner: "<strong>تنويه طبي وأكاديمي:</strong> أداة مسحية ذكية لأغراض البحث والتقييم الأولي متعدد الوسائط، ولا تُعد بديلاً عن التشخيص الطبي السريري لدى طبيب الأعصاب المختص.",
+        headerTitle: "منصة الفحص الذكي لمرض باركنسون",
+        headerSubtitle: "فحص متدرج بـ 3 اختبارات تفاعلية معايرة + تدريب مباشر على بيانات Kaggle Oxford (22 مؤشر صوتي)",
+        modelBadgePrefix: "نموذج متوازن نشط:",
+        langToggleBtn: "EN | English",
+        topBannerTitle: "حالة الاختبارات الثلاثة:",
+        topBannerFusedLabel: "المؤشر المدمج:",
+        resetAllBtn: "إعادة تعيين الكل",
+        notTested: "لم يُجرَ بعد",
+        highTag: "مرتفع",
+        healthyTag: "سليم",
+        topPillVoice: "1. الصوت",
+        topPillSpiral: "2. الحلزون",
+        topPillTapping: "3. النقر",
+
+        tab1: "1. الفحص التفاعلي (3 طرق)",
+        tab2: "2. تدريب بيانات Kaggle",
+        tab3: "3. المؤشرات الـ 22 يدوياً",
+        tab4: "4. محلل النصوص والأسطر",
+        tab5: "5. الفحص الجماعي CSV",
+
+        step1Title: "الفحص الصوتي المباشر",
+        step1Sub: "تحليل نبرة الصوت بالميكروفون",
+        step2Title: "الرسم الحلزوني الحركي",
+        step2Sub: "رصد رعاش اليد 4–7Hz",
+        step3Title: "النقر الإيقاعي",
+        step3Sub: "قياس السرعة والتيبس",
+
+        test1Tag: "الاختبار 1",
+        test1Heading: "الفحص الصوتي المباشر عبر الميكروفون",
+        test1Desc: "انطق حرف مدّ متواصل (\"آااا...\") بنبرة مريحة لمدة 5 ثوانٍ. مزوّد ببوابة عزل ضوضاء وتصحيح استيفاء فرعي لمنع القراءات الكاذبة.",
+        nextToTest2: "الانتقال للاختبار 2 ←",
+        micReady: "جاهز للتسجيل الصوتي (لم يُجرَ الفحص بعد)",
+        micRecording: "جاري التسجيل... انطق 'آااا' بصوت واضح ومستمر",
+        micDone: "اكتمل التحليل الصوتي",
+        micSimHealthy: "محاكاة صوت سليم ومستقر",
+        micSimPD: "محاكاة صوت برعاش 5Hz",
+        signalLevel: "مستوى الإشارة:",
+        btnStartMic: "بدء التسجيل الصوتي (5 ثوانٍ)",
+        btnStopMic: "إيقاف وتحليل الآن",
+        simVoiceHealthy: "محاكاة صوت سليم (~15%)",
+        simVoicePD: "محاكاة صوت باركنسون (~86%)",
+        kpiFoTitle: "التردد الأساسي (Fo)",
+        kpiFoNorm: "الطبيعي: 85–255 Hz",
+        kpiJitterTitle: "تذبذب التردد (Jitter)",
+        kpiJitterNorm: "الطبيعي: < 0.70%",
+        kpiShimmerTitle: "تذبذب السعة (Shimmer)",
+        kpiShimmerNorm: "الطبيعي: < 5.0%",
+        kpiHnrTitle: "نقاء التوافقيات (HNR)",
+        kpiHnrNorm: "الطبيعي: > 13 dB",
+
+        test2Tag: "الاختبار 2",
+        test2Heading: "اختبار الرسم الحلزوني والتموجات الحركي",
+        test2Desc: "تتبّع الخط المتقطع بالفأرة أو اللمس. تمت معايرته ليعتبر الانحراف الطفيف (≤ 17px) طبيعياً ويرصد فقط الرعاش الترددي الحقيقي (4–7Hz).",
+        nextToTest3: "الانتقال للاختبار 3 ←",
+        shapeSpiral: "حلزون أرخميدس (Spiral)",
+        shapeWave: "موجة جيبية (Sine Wave)",
+        simDrawHealthy: "محاكاة رسم سليم (~14%)",
+        simDrawPD: "محاكاة رسم برعاش 5Hz (~84%)",
+        clearCanvasBtn: "مسح اللوحة",
+        legendGreen: "ضمن النطاق (≤17px)",
+        legendAmber: "انحراف متوسط",
+        legendRose: "تذبذب/انحراف عالٍ",
+        kpiErrTitle: "متوسط الانحراف",
+        kpiErrNorm: "الطبيعي: ≤ 17 px",
+        kpiTremorTitle: "مؤشر الرعاش (4–7Hz)",
+        kpiTremorNorm: "الطبيعي: < 2.8 / 10",
+        kpiVelTitle: "سرعة الرسم",
+        kpiVelNorm: "الطبيعي: > 90 px/s",
+        kpiSmoothTitle: "نعومة المسار",
+        kpiSmoothNorm: "الطبيعي: > 72%",
+
+        test3Tag: "الاختبار 3",
+        test3Heading: "اختبار النقر الإيقاعي وديناميكية لوحة المفاتيح",
+        test3Desc: "انقر بالتناوب وبإيقاع ثابت على مفتاحي [F] و [J] أو الزرين أدناه لمدة 15 ثانية. معدل 3–7Hz وتباين ≤22% يُعدان طبيعيين.",
+        backToTest1: "العودة للاختبار 1",
+        durationLabel: "المدة:",
+        simTapHealthy: "محاكاة نقر سليم (~14%)",
+        simTapPD: "محاكاة بطء حركي (~83%)",
+        resetTapBtn: "إعادة الضبط",
+        leftFingerLabel: "إصبع أيسر (Left Tap)",
+        rightFingerLabel: "إصبع أيمن (Right Tap)",
+        tapAltHint: "اضغط بالتناوب",
+        itiChartTitle: "مخطط الفواصل الزمنية بين النقرات (Inter-Tap Interval ms)",
+        tapCountPrefix: "عدد النقرات:",
+        tapCanvasPlaceholder: "ابدأ النقر بالتناوب على [F] و [J] لعرض مخطط السرعة...",
+        kpiTapFreqTitle: "معدل النقر (Hz)",
+        kpiTapFreqNorm: "الطبيعي: 3.0–7.0 Hz",
+        kpiTapCvTitle: "تباين الإيقاع (CV%)",
+        kpiTapCvNorm: "الطبيعي: ≤ 22%",
+        kpiTapDwellTitle: "مدة الضغط (Dwell)",
+        kpiTapDwellNorm: "الطبيعي: 55–145 ms",
+        kpiTapFatigueTitle: "تأثير التتابع (Fatigue)",
+        kpiTapFatigueNorm: "الطبيعي: ≤ 15%",
+
+        trainHeading: "محرك التدريب الفعلي في المتصفح (Class-Balanced L2)",
+        trainBiasBadge: "يعالج انحياز 75.4% تلقائياً",
+        trainDesc: "يطبق StandardScaler وموازنة أوزان الفئات (class_weight='balanced') مع تنظيم L2 لتحديث أوزان التنبؤ في الموقع لحظياً.",
+        trainEmbeddedBtn: "تدريب على بيانات Oxford المدمجة",
+        trainUploadBtn: "رفع ملف Kaggle للتدريب (.csv/.data)",
+        trainKpiSamples: "حجم بيانات التدريب",
+        trainKpiBalAcc: "الدقة المتوازنة (Balanced)",
+        trainKpiBalAccSub: "متوسط الحساسية والتحديد",
+        trainKpiRecall: "حساسية المصابين (Recall)",
+        trainKpiRecallSub: "اكتشاف حالات باركنسون",
+        trainKpiSpec: "تحديد السليمين (Specificity)",
+        trainKpiSpecSub: "منع الإنذار الكاذب",
+        trainKpiAuc: "مساحة ROC-AUC",
+        trainKpiAucSub: "قدرة التمييز الكلية",
+        trainKpiCalib: "معايرة (سليم / مصاب)",
+        trainKpiCalibSub: "تحقق عدم الانحياز",
+        lossCurveTitle: "منحنى تناقص دالة الخسارة الموزونة (Weighted Log-Loss Curve)",
+        learnedWeightsTitle: "أعلى 8 أوزان متعلّمة في النموذج النشط (Learned Coefficients)",
+        per1SdLabel: "لكل انحراف معياري (1 SD)",
+
+        manualHeading: "الإدخال اليدوي للمؤشرات الصوتية الـ 22 (Oxford Biomarkers)",
+        manualDesc: "اختبر أوزان النموذج المدرب عبر تحميل عينة سليمة أو عينة مصابة أو إدخال قياساتك الخاصة",
+        loadHealthyBtn: "عينة سليمة (Healthy)",
+        loadPDBtn: "عينة مصاب (PD)",
+        resetManualBtn: "إعادة ضبط",
+        runManualBtn: "فحص المؤشرات الصوتية الـ 22",
+
+        textHeading: "المحلل الذكي للنصوص وأسطر البيانات (Text & Row Parser)",
+        textDesc: "الصق سطر CSV من ملف Kaggle أو اكتب نصاً طبياً يتضمن أسماء المؤشرات وقيمها.",
+        sampleCsvHealthy: "لصق سطر CSV سليم",
+        sampleTextPD: "لصق تقرير نصي لحالة مصابة",
+        textPlaceholder: "مثال: Fo=197.076, Jitter=0.00289, Shimmer=0.01098, HNR=26.775, PPE=0.085569\nأو الصق سطر CSV خام مفصولاً بفواصل...",
+        textHelperNote: "يستكمل المؤشرات غير المذكورة بالقيم المرجعية المتوازنة تلقائياً.",
+        parseTextBtn: "استخراج القيم وفحص الحالة",
+
+        fileHeading: "الفحص الجماعي للملفات (CSV / DATA Batch Evaluation)",
+        fileDesc: "ارفع ملف parkinsons.data أو .csv لتقييم جميع الحالات ومقارنتها بعمود status",
+        loadDemoBatchBtn: "اختبار على مجموعة Oxford المدمجة",
+        dropzoneTitle: "اسحب وأفلت ملف البيانات هنا، أو انقر لاختيار ملف (.csv / .data)",
+        dropzoneSub: "يستخدم أوزان النموذج المدرب حالياً لحساب الاحتمالية والدقة الكلية.",
+        kpiBatchTotal: "إجمالي الحالات",
+        kpiBatchPos: "مؤشرات باركنسون (1)",
+        kpiBatchNeg: "سليم / طبيعي (0)",
+        kpiBatchAcc: "دقة المطابقة",
+        batchTableTitle: "جدول نتائج الفحص",
+        batchThrLabel: "عتبة الملف:",
+        exportCsvBtn: "تصدير التقرير CSV",
+        colName: "المعرّف (Name)",
+        colPred: "التشخيص التنبؤي",
+        colProb: "الاحتمالية (%)",
+        colActual: "الحالة الفعلية",
+        colAction: "إجراء",
+        badgePos: "اشتباه باركنسون",
+        badgeNeg: "سليم / طبيعي",
+        actualPos: "مصاب (1)",
+        actualNeg: "سليم (0)",
+        inspectBtn: "عرض",
+
+        fusionHeading: "لوحة الدمج متعدد الوسائط (Multi-Modal Fusion)",
+        fusionSub: "يُحتسب المتوسط الموزون فقط من الاختبارات المكتملة فعلياً",
+        fusionScoreLabel: "النتيجة المجمّعة الموزونة",
+        fusionNoneCount: "لم يُجرَ أي اختبار بعد (0 من 3)",
+        fusionSomeCount: (n) => `مبني على ${n} من 3 اختبارات مكتملة`,
+        fusionWait: "بانتظار الفحص",
+        fusionHigh: "اشتباه مؤشرات باركنسون",
+        fusionLow: "سليم / منخفض الخطورة",
+        modVoiceRow: "1. الفحص الصوتي المباشر (45%)",
+        modSpiralRow: "2. الرسم الحلزوني الحركي (30%)",
+        modTappingRow: "3. النقر الإيقاعي (25%)",
+
+        gaugePanelHeading: "تفاصيل نتيجة الفحص النشط",
+        caseWaiting: "الحالة: بانتظار بدء الفحص",
+        casePrefix: "الحالة:",
+        gaugeProbSub: "احتمالية مؤشرات باركنسون",
+        verdictNoneTitle: "لم يُجرَ الفحص بعد",
+        verdictNoneSub: "أكمل أحد الاختبارات التفاعلية أو حمّل عينة من بيانات Oxford لعرض التحليل",
+        verdictPosTitle: "اشتباه باركنسون مرتفع (إيجابي)",
+        verdictPosSub: (pct, thr) => `الاحتمالية (${pct}%) أعلى من عتبة التصنيف (${thr}%)`,
+        verdictNegTitle: "سليم / منخفض الخطورة (سلبي)",
+        verdictNegSub: (pct, thr) => `الاحتمالية (${pct}%) ضمن النطاق الطبيعي وأقل من العتبة (${thr}%)`,
+        thresholdSliderLabel: "عتبة التصنيف (Threshold)",
+        thrLow: "0.15 (حساسية عالية)",
+        thrMid: "0.50 (متوازن)",
+        thrHigh: "0.85 (تحديد عالٍ)",
+        explainHeading: "تفسير العوامل المؤثرة في القرار",
+        riskIncLegend: "يرفع الخطر",
+        riskDecLegend: "سليم / يخفض الخطر",
+        explainEmpty: "ستظهر هنا المؤشرات الأكثر تأثيراً فور إتمام أي فحص",
+
+        footerLeft: "NeuroVoice & Motor AI — منصة الفحص الذكي متعدد الوسائط لمرض باركنسون",
+        footerRight: "تنويه: أداة مساندة للبحث الأكاديمي وليست بديلاً عن التشخيص الطبي السريري"
+      },
+      en: {
+        disclaimerBanner: "<strong>Medical & Academic Disclaimer:</strong> Intelligent multi-modal screening tool for research and preliminary evaluation only; not a substitute for clinical neurological diagnosis.",
+        headerTitle: "NeuroVoice & Motor AI",
+        headerSubtitle: "Calibrated 3-Step Multi-Modal Parkinson's Screening + Live In-Browser Kaggle Oxford Training (22 Biomarkers)",
+        modelBadgePrefix: "Balanced Model Active:",
+        langToggleBtn: "عربي | AR",
+        topBannerTitle: "3-Test Status:",
+        topBannerFusedLabel: "Fused Risk Score:",
+        resetAllBtn: "Reset All Tests",
+        notTested: "Not Tested",
+        highTag: "Elevated",
+        healthyTag: "Healthy",
+        topPillVoice: "1. Voice",
+        topPillSpiral: "2. Spiral",
+        topPillTapping: "3. Tapping",
+
+        tab1: "1. Interactive Screening (3 Tests)",
+        tab2: "2. Kaggle Dataset Training",
+        tab3: "3. Manual 22 Biomarkers",
+        tab4: "4. Smart Text & Row Parser",
+        tab5: "5. Batch CSV Evaluation",
+
+        step1Title: "Live Voice Screening",
+        step1Sub: "Microphone pitch & tremor DSP",
+        step2Title: "Spiral Motor Drawing",
+        step2Sub: "4–7Hz kinetic tremor tracking",
+        step3Title: "Rhythmic Tapping",
+        step3Sub: "Keystroke bradykinesia test",
+
+        test1Tag: "Test 1",
+        test1Heading: "Live Microphone Acoustic Biomarker Screening",
+        test1Desc: "Sustain a steady vowel ('Ahhh...') at a comfortable pitch for 5 seconds. Equipped with a noise gate and parabolic sub-sample interpolation to prevent false positives.",
+        nextToTest2: "Next: Test 2 →",
+        micReady: "Ready for voice recording (Not tested yet)",
+        micRecording: "Recording... Sustain a steady 'Ahhh' sound",
+        micDone: "Acoustic DSP analysis complete",
+        micSimHealthy: "Simulated healthy steady voice",
+        micSimPD: "Simulated 5Hz Parkinsonian voice tremor",
+        signalLevel: "Signal Level:",
+        btnStartMic: "Record Voice (5 Seconds)",
+        btnStopMic: "Stop & Analyze Now",
+        simVoiceHealthy: "Simulate Healthy Voice (~15%)",
+        simVoicePD: "Simulate PD Voice (~86%)",
+        kpiFoTitle: "Fundamental Freq (Fo)",
+        kpiFoNorm: "Normal: 85–255 Hz",
+        kpiJitterTitle: "Pitch Jitter (%)",
+        kpiJitterNorm: "Normal: < 0.70%",
+        kpiShimmerTitle: "Amplitude Shimmer (%)",
+        kpiShimmerNorm: "Normal: < 5.0%",
+        kpiHnrTitle: "Harmonics-to-Noise (HNR)",
+        kpiHnrNorm: "Normal: > 13 dB",
+
+        test2Tag: "Test 2",
+        test2Heading: "Archimedes Spiral & Sine Wave Motor Drawing Test",
+        test2Desc: "Trace the dashed template using mouse or touch. Calibrated with an ergonomic tolerance (≤ 17px) so normal hand movement scores Healthy while catching 4–7Hz tremor.",
+        nextToTest3: "Next: Test 3 →",
+        shapeSpiral: "Archimedes Spiral",
+        shapeWave: "Sine Wave",
+        simDrawHealthy: "Simulate Healthy Drawing (~14%)",
+        simDrawPD: "Simulate 5Hz Tremor (~84%)",
+        clearCanvasBtn: "Clear Canvas",
+        legendGreen: "On-Track (≤17px)",
+        legendAmber: "Moderate Drift",
+        legendRose: "High Oscillation/Error",
+        kpiErrTitle: "Mean Deviation",
+        kpiErrNorm: "Normal: ≤ 17 px",
+        kpiTremorTitle: "Tremor Index (4–7Hz)",
+        kpiTremorNorm: "Normal: < 2.8 / 10",
+        kpiVelTitle: "Drawing Velocity",
+        kpiVelNorm: "Normal: > 90 px/s",
+        kpiSmoothTitle: "Path Smoothness",
+        kpiSmoothNorm: "Normal: > 72%",
+
+        test3Tag: "Test 3",
+        test3Heading: "Rhythmic Finger Tapping & Keystroke Dynamics",
+        test3Desc: "Alternate rapidly and steadily between [F] and [J] keys or touch pads below for 15 seconds. Normal rates (3–7Hz) and variability (≤22%) score Healthy.",
+        backToTest1: "Back to Test 1",
+        durationLabel: "Duration:",
+        simTapHealthy: "Simulate Healthy Tapping (~14%)",
+        simTapPD: "Simulate Bradykinesia (~83%)",
+        resetTapBtn: "Reset",
+        leftFingerLabel: "Left Index [F]",
+        rightFingerLabel: "Right Index [J]",
+        tapAltHint: "Tap alternately",
+        itiChartTitle: "Inter-Tap Interval Timeline (ms)",
+        tapCountPrefix: "Total Taps:",
+        tapCanvasPlaceholder: "Start alternating [F] and [J] taps to view speed chart...",
+        kpiTapFreqTitle: "Tapping Rate (Hz)",
+        kpiTapFreqNorm: "Normal: 3.0–7.0 Hz",
+        kpiTapCvTitle: "Rhythm Variability (CV%)",
+        kpiTapCvNorm: "Normal: ≤ 22%",
+        kpiTapDwellTitle: "Key Dwell Time",
+        kpiTapDwellNorm: "Normal: 55–145 ms",
+        kpiTapFatigueTitle: "Sequence Fatigue",
+        kpiTapFatigueNorm: "Normal: ≤ 15%",
+
+        trainHeading: "In-Browser ML Training Engine (Class-Balanced L2)",
+        trainBiasBadge: "Eliminates 75.4% Class Bias",
+        trainDesc: "Fits StandardScaler + L2-regularized Logistic Regression with class_weight='balanced' directly in JavaScript and updates active model weights live.",
+        trainEmbeddedBtn: "Train on Embedded Oxford Dataset",
+        trainUploadBtn: "Upload Kaggle File to Train (.csv/.data)",
+        trainKpiSamples: "Training Samples",
+        trainKpiBalAcc: "Balanced Accuracy",
+        trainKpiBalAccSub: "Mean of Sensitivity & Specificity",
+        trainKpiRecall: "Sensitivity (Recall)",
+        trainKpiRecallSub: "Parkinson's detection rate",
+        trainKpiSpec: "Specificity",
+        trainKpiSpecSub: "Healthy false-alarm protection",
+        trainKpiAuc: "ROC-AUC Score",
+        trainKpiAucSub: "Overall discrimination power",
+        trainKpiCalib: "Calibration (Healthy / PD)",
+        trainKpiCalibSub: "Unbiased output verification",
+        lossCurveTitle: "Weighted Log-Loss Convergence Curve",
+        learnedWeightsTitle: "Top 8 Learned Model Coefficients",
+        per1SdLabel: "Per 1 Std Dev (1 SD)",
+
+        manualHeading: "Manual 22 Acoustic Biomarkers Input (Oxford Dataset)",
+        manualDesc: "Test the trained model by loading a Healthy or Parkinson's reference subject or entering custom acoustic measurements.",
+        loadHealthyBtn: "Healthy Sample",
+        loadPDBtn: "Parkinson's Sample",
+        resetManualBtn: "Reset",
+        runManualBtn: "Analyze 22 Acoustic Biomarkers",
+
+        textHeading: "Smart Clinical Text & CSV Row Parser",
+        textDesc: "Paste a raw CSV row from Kaggle or clinical notes mentioning biomarker names and values.",
+        sampleCsvHealthy: "Paste Healthy CSV Row",
+        sampleTextPD: "Paste PD Clinical Note",
+        textPlaceholder: "Example: Fo=197.076, Jitter=0.00289, Shimmer=0.01098, HNR=26.775, PPE=0.085569\nOr paste a raw comma-separated CSV record...",
+        textHelperNote: "Unspecified biomarkers are automatically imputed with calibrated dataset medians.",
+        parseTextBtn: "Extract Values & Screen",
+
+        fileHeading: "Batch CSV / DATA File Screening & Evaluation",
+        fileDesc: "Upload parkinsons.data or .csv to screen all records and evaluate accuracy against ground-truth status.",
+        loadDemoBatchBtn: "Test on Embedded Oxford Dataset",
+        dropzoneTitle: "Drag & drop your dataset file here, or click to browse (.csv / .data)",
+        dropzoneSub: "Uses currently trained model weights to compute probabilities and overall accuracy.",
+        kpiBatchTotal: "Total Records",
+        kpiBatchPos: "Parkinson's Indicators (1)",
+        kpiBatchNeg: "Healthy / Normal (0)",
+        kpiBatchAcc: "Match Accuracy",
+        batchTableTitle: "Batch Screening Results Table",
+        batchThrLabel: "File Threshold:",
+        exportCsvBtn: "Export CSV Report",
+        colName: "Subject ID (Name)",
+        colPred: "Predicted Screening",
+        colProb: "Probability (%)",
+        colActual: "Actual Status",
+        colAction: "Action",
+        badgePos: "Parkinson's Risk",
+        badgeNeg: "Healthy / Normal",
+        actualPos: "Parkinson's (1)",
+        actualNeg: "Healthy (0)",
+        inspectBtn: "Inspect",
+
+        fusionHeading: "Multi-Modal Composite Fusion Dashboard",
+        fusionSub: "Weighted average is computed strictly from completed interactive tests",
+        fusionScoreLabel: "Weighted Composite Risk",
+        fusionNoneCount: "No tests completed yet (0 of 3)",
+        fusionSomeCount: (n) => `Based on ${n} of 3 completed tests`,
+        fusionWait: "Awaiting Test",
+        fusionHigh: "Elevated Parkinson's Indicators",
+        fusionLow: "Healthy / Low Risk",
+        modVoiceRow: "1. Live Voice Screening (45%)",
+        modSpiralRow: "2. Spiral Motor Drawing (30%)",
+        modTappingRow: "3. Rhythmic Tapping (25%)",
+
+        gaugePanelHeading: "Active Screening Explainability",
+        caseWaiting: "Case: Awaiting screening input",
+        casePrefix: "Case:",
+        gaugeProbSub: "Parkinson's Indicator Probability",
+        verdictNoneTitle: "Not Tested Yet",
+        verdictNoneSub: "Complete any interactive test or load an Oxford dataset sample to view analysis",
+        verdictPosTitle: "Elevated Parkinson's Indicators (Positive)",
+        verdictPosSub: (pct, thr) => `Probability (${pct}%) exceeds classification threshold (${thr}%)`,
+        verdictNegTitle: "Healthy / Low Risk (Negative)",
+        verdictNegSub: (pct, thr) => `Probability (${pct}%) is within normal range (< ${thr}%)`,
+        thresholdSliderLabel: "Classification Threshold",
+        thrLow: "0.15 (High Sensitivity)",
+        thrMid: "0.50 (Balanced)",
+        thrHigh: "0.85 (High Specificity)",
+        explainHeading: "Top Contributing Biomarkers",
+        riskIncLegend: "Increases Risk",
+        riskDecLegend: "Protective / Healthy",
+        explainEmpty: "Most influential features will appear here once any screening test is completed",
+
+        footerLeft: "NeuroVoice & Motor AI — Multi-Modal Parkinson's Disease Screening Platform",
+        footerRight: "Disclaimer: Academic research screening tool; not a substitute for clinical medical diagnosis"
+      }
+    };
+
+    function t(key, ...args) {
+      const val = I18N[currentLang][key];
+      return typeof val === "function" ? val(...args) : val;
+    }
+
+    // =========================================================================
+    // 2. OXFORD / KAGGLE 22 ACOUSTIC FEATURES & CLASS-BALANCED MODEL STATE
+    // =========================================================================
+    const FEATURE_DEFS = [
+      { key: "MDVP:Fo(Hz)", arName: "متوسط التردد الأساسي للصوت", enName: "Mean Fundamental Frequency", group: "freq", defaultMean: 154.23, defaultStd: 41.39, defaultWeight: -0.46 },
+      { key: "MDVP:Fhi(Hz)", arName: "أقصى تردد أساسي للصوت", enName: "Max Fundamental Frequency", group: "freq", defaultMean: 197.10, defaultStd: 91.49, defaultWeight: -0.14 },
+      { key: "MDVP:Flo(Hz)", arName: "أدنى تردد أساسي للصوت", enName: "Min Fundamental Frequency", group: "freq", defaultMean: 116.32, defaultStd: 43.52, defaultWeight: -0.38 },
+      { key: "MDVP:Jitter(%)", arName: "نسبة تذبذب التردد المئوية", enName: "Frequency Jitter Percentage", group: "jitter", defaultMean: 0.00622, defaultStd: 0.00485, defaultWeight: 0.24 },
+      { key: "MDVP:Jitter(Abs)", arName: "تذبذب التردد المطلق (ثانية)", enName: "Absolute Jitter (Seconds)", group: "jitter", defaultMean: 0.000044, defaultStd: 0.000035, defaultWeight: 0.26 },
+      { key: "MDVP:RAP", arName: "متوسط الاضطراب النسبي للتردد", enName: "Relative Average Perturbation", group: "jitter", defaultMean: 0.00331, defaultStd: 0.00297, defaultWeight: 0.22 },
+      { key: "MDVP:PPQ", arName: "معامل اضطراب التردد الخماسي", enName: "5-Point Pitch Perturbation", group: "jitter", defaultMean: 0.00345, defaultStd: 0.00276, defaultWeight: 0.25 },
+      { key: "Jitter:DDP", arName: "متوسط الفروق المطلقة للتذبذب", enName: "Avg Absolute Jitter Diff", group: "jitter", defaultMean: 0.00992, defaultStd: 0.00890, defaultWeight: 0.22 },
+      { key: "MDVP:Shimmer", arName: "تذبذب السعة الصوتية المحلي", enName: "Local Amplitude Shimmer", group: "shimmer", defaultMean: 0.02971, defaultStd: 0.01886, defaultWeight: 0.30 },
+      { key: "MDVP:Shimmer(dB)", arName: "تذبذب السعة بالديسيبل", enName: "Amplitude Shimmer (dB)", group: "shimmer", defaultMean: 0.28225, defaultStd: 0.19488, defaultWeight: 0.28 },
+      { key: "Shimmer:APQ3", arName: "معامل اضطراب السعة (3 دورات)", enName: "3-Point Amplitude Quotient", group: "shimmer", defaultMean: 0.01566, defaultStd: 0.01015, defaultWeight: 0.24 },
+      { key: "Shimmer:APQ5", arName: "معامل اضطراب السعة (5 دورات)", enName: "5-Point Amplitude Quotient", group: "shimmer", defaultMean: 0.01788, defaultStd: 0.01202, defaultWeight: 0.29 },
+      { key: "MDVP:APQ", arName: "معامل اضطراب السعة الكلي", enName: "11-Point Amplitude Quotient", group: "shimmer", defaultMean: 0.02408, defaultStd: 0.01695, defaultWeight: 0.34 },
+      { key: "Shimmer:DDA", arName: "متوسط فروق السعة بين الدورات", enName: "Avg Amplitude Cycle Diff", group: "shimmer", defaultMean: 0.04699, defaultStd: 0.03046, defaultWeight: 0.24 },
+      { key: "NHR", arName: "نسبة الضوضاء إلى التوافقيات", enName: "Noise-to-Harmonics Ratio", group: "noise", defaultMean: 0.02485, defaultStd: 0.04042, defaultWeight: 0.20 },
+      { key: "HNR", arName: "نسبة التوافقيات إلى الضوضاء", enName: "Harmonics-to-Noise Ratio", group: "noise", defaultMean: 21.886, defaultStd: 4.426, defaultWeight: -0.40 },
+      { key: "RPDE", arName: "إنتروبيا كثافة فترة التكرار", enName: "Recurrence Period Density Entropy", group: "nonlinear", defaultMean: 0.49854, defaultStd: 0.10394, defaultWeight: 0.35 },
+      { key: "DFA", arName: "تحليل التقلب المزال الاتجاه", enName: "Detrended Fluctuation Analysis", group: "nonlinear", defaultMean: 0.71810, defaultStd: 0.05534, defaultWeight: 0.38 },
+      { key: "spread1", arName: "مقياس التشتت غير الخطي الأول", enName: "Nonlinear Pitch Spread 1", group: "nonlinear", defaultMean: -5.6844, defaultStd: 1.0902, defaultWeight: 0.82 },
+      { key: "spread2", arName: "مقياس التشتت غير الخطي الثاني", enName: "Nonlinear Pitch Spread 2", group: "nonlinear", defaultMean: 0.22651, defaultStd: 0.08341, defaultWeight: 0.66 },
+      { key: "D2", arName: "البعد الارتباطي للديناميكية الصوتية", enName: "Correlation Dimension (D2)", group: "nonlinear", defaultMean: 2.3818, defaultStd: 0.3828, defaultWeight: 0.46 },
+      { key: "PPE", arName: "إنتروبيا تباين طبقة الصوت", enName: "Pitch Period Entropy (PPE)", group: "nonlinear", defaultMean: 0.20655, defaultStd: 0.09012, defaultWeight: 0.86 }
+    ];
+
+    const FEATURE_GROUPS = [
+      { id: "freq", arTitle: "1. التردد الأساسي للصوت (Fundamental Frequency)", enTitle: "1. Fundamental Frequency (Hz)", arDesc: "قياسات متوسط وأعلى وأدنى تردد للحبال الصوتية بالهرتز", enDesc: "Mean, maximum, and minimum vocal fold vibration frequencies" },
+      { id: "jitter", arTitle: "2. تذبذب التردد (Jitter Variants)", enTitle: "2. Frequency Jitter Variants", arDesc: "مؤشرات عدم انتظام دورة التردد الصوتية من نبضة لأخرى", enDesc: "Cycle-to-cycle pitch period instability indicators" },
+      { id: "shimmer", arTitle: "3. تذبذب السعة (Shimmer Variants)", enTitle: "3. Amplitude Shimmer Variants", arDesc: "مؤشرات تقلب شدة وسعة الموجة الصوتية", enDesc: "Cycle-to-cycle vocal amplitude perturbation measures" },
+      { id: "noise", arTitle: "4. الضوضاء والتوافقيات (Noise & Harmonics)", enTitle: "4. Noise-to-Harmonics Ratios", arDesc: "التوازن بين النغمة الصوتية النقية والضوضاء المصاحبة", enDesc: "Ratio of tonal vocal harmonics to breath/noise energy" },
+      { id: "nonlinear", arTitle: "5. التعقيد غير الخطي (Nonlinear Complexity)", enTitle: "5. Nonlinear Dynamical Complexity", arDesc: "مقاييس الفوضى الديناميكية وانتشار طبقة الصوت (الأكثر حساسية)", enDesc: "Dynamical entropy and nonlinear pitch spread measures (highest sensitivity)" }
+    ];
+
+    let activeAcousticModel = {
+      sourceName: "Oxford Balanced Model",
+      means: Object.fromEntries(FEATURE_DEFS.map(f => [f.key, f.defaultMean])),
+      stds: Object.fromEntries(FEATURE_DEFS.map(f => [f.key, f.defaultStd])),
+      weights: Object.fromEntries(FEATURE_DEFS.map(f => [f.key, f.defaultWeight])),
+      intercept: -0.18
+    };
+
+    const PRESETS = {
+      parkinsons: {
+        "MDVP:Fo(Hz)": 119.992, "MDVP:Fhi(Hz)": 157.302, "MDVP:Flo(Hz)": 74.997,
+        "MDVP:Jitter(%)": 0.00784, "MDVP:Jitter(Abs)": 0.00007, "MDVP:RAP": 0.00370,
+        "MDVP:PPQ": 0.00554, "Jitter:DDP": 0.01109, "MDVP:Shimmer": 0.04374,
+        "MDVP:Shimmer(dB)": 0.426, "Shimmer:APQ3": 0.02182, "Shimmer:APQ5": 0.03130,
+        "MDVP:APQ": 0.02971, "Shimmer:DDA": 0.06545, "NHR": 0.02211, "HNR": 21.033,
+        "RPDE": 0.414783, "DFA": 0.815285, "spread1": -4.813031, "spread2": 0.266482,
+        "D2": 2.301442, "PPE": 0.284654
+      },
+      healthy: {
+        "MDVP:Fo(Hz)": 197.076, "MDVP:Fhi(Hz)": 206.896, "MDVP:Flo(Hz)": 192.055,
+        "MDVP:Jitter(%)": 0.00289, "MDVP:Jitter(Abs)": 0.00001, "MDVP:RAP": 0.00166,
+        "MDVP:PPQ": 0.00168, "Jitter:DDP": 0.00498, "MDVP:Shimmer": 0.01098,
+        "MDVP:Shimmer(dB)": 0.097, "Shimmer:APQ3": 0.00563, "Shimmer:APQ5": 0.00680,
+        "MDVP:APQ": 0.00802, "Shimmer:DDA": 0.01689, "NHR": 0.00339, "HNR": 26.775,
+        "RPDE": 0.422229, "DFA": 0.741367, "spread1": -7.348300, "spread2": 0.177551,
+        "D2": 1.743867, "PPE": 0.085569
+      },
+      baseline: Object.fromEntries(FEATURE_DEFS.map(f => [f.key, f.defaultMean]))
+    };
+
+    const OXFORD_EMBEDDED_SAMPLES = [
+      { name: "phon_R01_S01_1", status: 1, vals: [119.992,157.302,74.997,0.00784,0.00007,0.00370,0.00554,0.01109,0.04374,0.426,0.02182,0.03130,0.02971,0.06545,0.02211,21.033,0.414783,0.815285,-4.813031,0.266482,2.301442,0.284654] },
+      { name: "phon_R01_S01_2", status: 1, vals: [122.400,148.650,113.819,0.00968,0.00008,0.00465,0.00696,0.01394,0.06134,0.626,0.03134,0.04518,0.04368,0.09403,0.01929,19.085,0.458359,0.819521,-4.075192,0.335590,2.486855,0.368674] },
+      { name: "phon_R01_S01_3", status: 1, vals: [116.682,131.111,111.555,0.01050,0.00009,0.00544,0.00781,0.01633,0.05233,0.482,0.02757,0.03858,0.03590,0.08270,0.01309,20.651,0.429895,0.825288,-4.443179,0.311173,2.342259,0.332634] },
+      { name: "phon_R01_S02_1", status: 1, vals: [120.267,137.244,114.820,0.00333,0.00003,0.00155,0.00202,0.00466,0.01608,0.140,0.00779,0.00937,0.01351,0.02337,0.00607,24.886,0.596040,0.764112,-5.634322,0.257682,1.854785,0.211756] },
+      { name: "phon_R01_S04_1", status: 1, vals: [136.926,159.866,131.276,0.00293,0.00002,0.00118,0.00153,0.00355,0.01259,0.112,0.00656,0.00717,0.01140,0.01968,0.00581,25.703,0.460600,0.646846,-6.547148,0.152813,2.041277,0.138512] },
+      { name: "phon_R01_S05_1", status: 1, vals: [156.405,189.398,142.822,0.00768,0.00005,0.00372,0.00399,0.01116,0.03995,0.348,0.01721,0.02374,0.04310,0.05164,0.03365,17.153,0.649554,0.686080,-4.554466,0.340176,2.856676,0.322111] },
+      { name: "phon_R01_S06_1", status: 1, vals: [148.790,158.359,138.990,0.00309,0.00002,0.00152,0.00186,0.00456,0.01574,0.142,0.00839,0.00956,0.01309,0.02518,0.00488,24.412,0.402591,0.762508,-6.311987,0.182459,2.251553,0.160306] },
+      { name: "phon_R01_S08_1", status: 1, vals: [180.198,201.249,175.456,0.00284,0.00002,0.00153,0.00166,0.00459,0.01444,0.131,0.00726,0.00885,0.01190,0.02177,0.00231,26.738,0.403884,0.766209,-6.452058,0.212294,2.269398,0.141929] },
+      { name: "phon_R01_S16_1", status: 1, vals: [112.547,133.374,105.715,0.00355,0.00003,0.00166,0.00190,0.00499,0.01358,0.129,0.00664,0.00786,0.01140,0.01992,0.00435,26.436,0.413295,0.756700,-6.323531,0.218885,2.193412,0.160376] },
+      { name: "phon_R01_S18_1", status: 1, vals: [146.845,208.701,81.737,0.00496,0.00003,0.00250,0.00275,0.00749,0.01919,0.198,0.00883,0.01144,0.01826,0.02650,0.01328,25.119,0.358773,0.726652,-6.271690,0.196102,2.314209,0.162999] },
+      { name: "phon_R01_S19_1", status: 1, vals: [114.563,126.202,104.034,0.00803,0.00007,0.00401,0.00490,0.01203,0.03822,0.351,0.01914,0.02473,0.03272,0.05741,0.01742,19.908,0.497863,0.771809,-4.736770,0.284756,2.356873,0.270173] },
+      { name: "phon_R01_S20_1", status: 1, vals: [95.730,132.068,91.754,0.00551,0.00006,0.00293,0.00332,0.00880,0.02093,0.191,0.01073,0.01277,0.01717,0.03218,0.01070,21.812,0.615551,0.773587,-5.498678,0.327769,2.322511,0.231571] },
+      { name: "phon_R01_S21_1", status: 1, vals: [176.170,185.604,163.564,0.00369,0.00002,0.00205,0.00218,0.00616,0.01851,0.168,0.00938,0.01160,0.01491,0.02814,0.00340,24.951,0.341435,0.783626,-6.006414,0.196371,2.536527,0.173218] },
+      { name: "phon_R01_S22_1", status: 1, vals: [153.046,175.829,68.623,0.00742,0.00005,0.00364,0.00432,0.01092,0.05517,0.542,0.02471,0.03572,0.05767,0.07413,0.03160,17.280,0.665318,0.719467,-3.949079,0.357870,3.109010,0.377429] },
+      { name: "phon_R01_S24_1", status: 1, vals: [110.739,113.597,100.139,0.00356,0.00003,0.00170,0.00200,0.00510,0.01484,0.133,0.00754,0.00950,0.01285,0.02261,0.00430,26.550,0.369090,0.776158,-6.085567,0.192375,1.889002,0.174152] },
+      { name: "phon_R01_S25_1", status: 1, vals: [151.737,190.204,129.859,0.00314,0.00002,0.00135,0.00162,0.00406,0.01469,0.132,0.00728,0.00886,0.01230,0.02184,0.00570,24.151,0.396610,0.745957,-6.486822,0.197919,2.449763,0.132703] },
+      { name: "phon_R01_S26_1", status: 1, vals: [174.188,230.978,94.261,0.00459,0.00003,0.00263,0.00259,0.00790,0.04087,0.405,0.02336,0.02498,0.02745,0.07008,0.02764,19.517,0.448439,0.657899,-6.538586,0.121952,2.657476,0.133050] },
+      { name: "phon_R01_S27_1", status: 1, vals: [162.568,198.346,77.630,0.00502,0.00003,0.00280,0.00253,0.00841,0.01791,0.168,0.00793,0.01057,0.01799,0.02380,0.01170,25.678,0.427785,0.723797,-6.635729,0.209866,1.957961,0.135242] },
+      { name: "phon_R01_S31_1", status: 1, vals: [138.145,197.238,81.114,0.00544,0.00004,0.00294,0.00327,0.00883,0.02791,0.246,0.01484,0.01770,0.02408,0.04452,0.01794,20.238,0.620446,0.692005,-4.638617,0.268144,2.170773,0.274242] },
+      { name: "phon_R01_S32_1", status: 1, vals: [120.080,139.710,111.208,0.00405,0.00003,0.00180,0.00220,0.00540,0.01706,0.152,0.00974,0.00925,0.01345,0.02921,0.00442,25.742,0.495954,0.762959,-5.791820,0.329066,2.205024,0.188180] },
+      { name: "phon_R01_S33_1", status: 1, vals: [112.239,126.609,104.095,0.00472,0.00004,0.00238,0.00290,0.00715,0.05643,0.517,0.03070,0.03530,0.04451,0.09211,0.02629,17.366,0.640945,0.701404,-5.634576,0.306014,2.419253,0.209191] },
+      { name: "phon_R01_S35_1", status: 1, vals: [166.888,198.966,89.512,0.00589,0.00004,0.00288,0.00344,0.00864,0.03094,0.284,0.01602,0.01889,0.02667,0.04807,0.01667,21.468,0.619075,0.649123,-5.304759,0.339707,2.488857,0.229163] },
+      { name: "phon_R01_S37_1", status: 1, vals: [116.556,592.030,86.228,0.00496,0.00004,0.00254,0.00263,0.00762,0.01660,0.154,0.00820,0.00972,0.01491,0.02460,0.01397,23.958,0.566424,0.667654,-6.431119,0.153310,2.161936,0.120605] },
+      { name: "phon_R01_S39_1", status: 1, vals: [116.848,217.552,99.503,0.00531,0.00005,0.00260,0.00346,0.00780,0.01795,0.163,0.00810,0.01144,0.01756,0.02429,0.01179,22.085,0.663842,0.656516,-5.198864,0.206768,2.120412,0.252404] },
+      { name: "phon_R01_S42_1", status: 1, vals: [236.200,244.663,102.137,0.00277,0.00001,0.00154,0.00153,0.00462,0.02448,0.217,0.01410,0.01426,0.01621,0.04231,0.00620,24.078,0.469928,0.628232,-6.816086,0.172270,2.235197,0.119652] },
+      { name: "phon_R01_S44_1", status: 1, vals: [148.090,162.824,67.343,0.00762,0.00005,0.00467,0.00354,0.01400,0.05428,0.497,0.03357,0.02494,0.03635,0.10070,0.02431,21.718,0.487407,0.727313,-6.261141,0.120956,2.137075,0.141958] },
+      { name: "phon_R01_S07_1", status: 0, vals: [197.076,206.896,192.055,0.00289,0.00001,0.00166,0.00168,0.00498,0.01098,0.097,0.00563,0.00680,0.00802,0.01689,0.00339,26.775,0.422229,0.741367,-7.348300,0.177551,1.743867,0.085569] },
+      { name: "phon_R01_S07_2", status: 0, vals: [199.228,209.512,192.091,0.00241,0.00001,0.00134,0.00138,0.00402,0.01015,0.089,0.00504,0.00641,0.00762,0.01513,0.00167,30.940,0.432439,0.742055,-7.682587,0.173319,2.103106,0.068501] },
+      { name: "phon_R01_S07_3", status: 0, vals: [198.383,215.203,193.104,0.00212,0.00001,0.00113,0.00135,0.00339,0.01263,0.111,0.00640,0.00825,0.00951,0.01919,0.00119,30.775,0.465946,0.738703,-7.067931,0.175181,1.512275,0.096320] },
+      { name: "phon_R01_S10_1", status: 0, vals: [237.226,247.326,225.227,0.00298,0.00001,0.00169,0.00182,0.00507,0.01752,0.164,0.01035,0.01024,0.01133,0.03104,0.00740,22.736,0.305062,0.654172,-7.310550,0.098648,2.416838,0.095032] },
+      { name: "phon_R01_S10_2", status: 0, vals: [241.404,248.834,232.483,0.00281,0.00001,0.00157,0.00173,0.00470,0.01760,0.154,0.01006,0.01038,0.01251,0.03017,0.00675,23.145,0.457702,0.634267,-6.793547,0.158266,2.256699,0.117399] },
+      { name: "phon_R01_S13_1", status: 0, vals: [202.266,211.604,197.079,0.00180,0.000009,0.00093,0.00107,0.00278,0.00954,0.085,0.00469,0.00606,0.00719,0.01407,0.00072,32.684,0.368535,0.742133,-7.695734,0.178540,1.544609,0.056141] },
+      { name: "phon_R01_S13_2", status: 0, vals: [203.184,211.526,196.160,0.00178,0.000009,0.00094,0.00106,0.00283,0.00958,0.085,0.00468,0.00610,0.00726,0.01403,0.00065,33.047,0.340068,0.741899,-7.964984,0.163519,1.423287,0.044539] },
+      { name: "phon_R01_S17_1", status: 0, vals: [223.361,263.872,87.638,0.00352,0.00002,0.00169,0.00188,0.00506,0.02536,0.225,0.01379,0.01478,0.01909,0.04137,0.01493,20.366,0.566849,0.574282,-5.456811,0.165239,2.000136,0.185351] },
+      { name: "phon_R01_S17_2", status: 0, vals: [222.236,231.345,205.495,0.00266,0.00001,0.00152,0.00144,0.00457,0.01643,0.145,0.00867,0.01108,0.01200,0.02602,0.00340,25.856,0.364867,0.694399,-6.966321,0.170302,2.278670,0.136240] },
+      { name: "phon_R01_S43_1", status: 0, vals: [110.793,128.101,107.316,0.00494,0.00004,0.00260,0.00283,0.00780,0.02442,0.216,0.01432,0.01325,0.01831,0.04295,0.00479,25.438,0.437031,0.815908,-5.313360,0.201861,2.225815,0.244512] },
+      { name: "phon_R01_S43_2", status: 0, vals: [113.400,133.344,107.816,0.00451,0.00004,0.00219,0.00283,0.00658,0.04879,0.431,0.02385,0.02973,0.04370,0.07154,0.02278,19.013,0.647900,0.708144,-4.378916,0.300067,2.445502,0.259451] },
+      { name: "phon_R01_S49_1", status: 0, vals: [122.964,130.049,114.676,0.00428,0.00003,0.00124,0.00155,0.00373,0.01681,0.154,0.00930,0.00802,0.01400,0.02789,0.00462,24.971,0.538688,0.754073,-6.482096,0.264967,2.054419,0.128872] },
+      { name: "phon_R01_S49_2", status: 0, vals: [119.184,128.611,115.765,0.00411,0.00003,0.00114,0.00167,0.00343,0.01417,0.129,0.00799,0.00673,0.01195,0.02396,0.00368,26.142,0.521559,0.766225,-6.631929,0.208919,1.957041,0.114181] },
+      { name: "phon_R01_S50_1", status: 0, vals: [214.289,260.277,77.973,0.00567,0.00003,0.00295,0.00317,0.00885,0.01884,0.190,0.01026,0.01161,0.01373,0.03078,0.04398,21.209,0.462803,0.664357,-5.724056,0.190667,2.555477,0.148569] },
+      { name: "phon_R01_S50_2", status: 0, vals: [204.664,221.300,189.621,0.00841,0.00004,0.00502,0.00485,0.01506,0.02378,0.210,0.01277,0.01483,0.01767,0.03831,0.01316,21.305,0.498877,0.722085,-4.876336,0.212054,2.376749,0.268144] },
+      { name: "phon_R01_S50_3", status: 0, vals: [195.818,216.369,188.335,0.00402,0.00002,0.00225,0.00241,0.00676,0.01804,0.180,0.01013,0.01132,0.01311,0.03038,0.00332,26.973,0.389950,0.741951,-6.736411,0.145233,1.819214,0.110459] }
+    ];
+
+    // Global State
+    let currentValues = { ...PRESETS.baseline };
+    let currentThreshold = 0.50;
+    let activeDashboardState = {
+      hasResult: false,
+      arTitle: "بانتظار بدء الفحص",
+      enTitle: "Awaiting screening input",
+      z: 0,
+      prob: 0,
+      items: []
+    };
+
+    let modalityScores = { voice: null, spiral: null, tapping: null };
+    let batchRecords = [];
+    let batchHasGroundTruth = false;
+    let batchFilename = "";
+    let batchThreshold = 0.50;
+    let lastTrainMetrics = null;
+
+    // =========================================================================
+    // 3. LANGUAGE SWITCHING ENGINE (PRESERVES ALL STATE & CANVASES)
+    // =========================================================================
+    function toggleLanguage() {
+      currentLang = currentLang === "ar" ? "en" : "ar";
+      applyLanguage();
+      showToast(currentLang === "en" ? "Switched to English Interface" : "تم التبديل إلى الواجهة العربية", "info");
+    }
+
+    function applyLanguage() {
+      const htmlEl = document.documentElement;
+      htmlEl.lang = currentLang;
+      htmlEl.dir = currentLang === "ar" ? "rtl" : "ltr";
+
+      // Header & Banner
+      document.getElementById("disclaimer-banner-text").innerHTML = t("disclaimerBanner");
+      document.getElementById("header-title").textContent = t("headerTitle");
+      document.getElementById("header-subtitle").textContent = t("headerSubtitle");
+      document.getElementById("header-model-badge-text").textContent = `${t("modelBadgePrefix")} ${activeAcousticModel.sourceName}`;
+      document.getElementById("lang-toggle-label").textContent = t("langToggleBtn");
+
+      // Main 5 Tabs
+      document.getElementById("main-tab-btn-interactive").textContent = t("tab1");
+      document.getElementById("main-tab-btn-train").textContent = t("tab2");
+      document.getElementById("main-tab-btn-manual").textContent = t("tab3");
+      document.getElementById("main-tab-btn-text").textContent = t("tab4");
+      document.getElementById("main-tab-btn-file").textContent = t("tab5");
+
+      // Generic data-i18n attributes
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[currentLang][key] !== undefined && typeof I18N[currentLang][key] === "string") {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      document.getElementById("smart-text-input").placeholder = t("textPlaceholder");
+      document.getElementById("btn-start-mic-text").textContent = isMicRecording ? t("btnStopMic") : t("btnStartMic");
+
+      if (modalityScores.voice === null && !isMicRecording) {
+        document.getElementById("mic-status-text").textContent = t("micReady");
+      }
+
+      document.getElementById("tap-total-counter").textContent = `${t("tapCountPrefix")} ${tapEvents.length}`;
+
+      // Rebuild localized forms & re-render dynamic views without losing state
+      buildManualForm();
+      renderLearnedWeightsList();
+      if (lastTrainMetrics) updateTrainKpiLabels();
+      updateStepBadgesAndTopPills();
+      updateFusionCard();
+      renderDiagnosticPanel();
+      if (batchRecords.length > 0) renderBatchDashboard();
+      drawTappingChart();
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        success: "bg-emerald-900 text-white border-emerald-700",
+        danger: "bg-rose-900 text-white border-rose-700",
+        info: "bg-slate-900 text-white border-slate-700"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 4. PREDICTION, MULTI-MODAL FUSION & GAUGE RENDERING
+    // =========================================================================
+    function sigmoid(z) {
+      return z >= 0 ? 1 / (1 + Math.exp(-z)) : Math.exp(z) / (1 + Math.exp(z));
+    }
+
+    function predictAcoustic(valuesObj) {
+      let z = activeAcousticModel.intercept;
+      const contributions = [];
+
+      for (const f of FEATURE_DEFS) {
+        const mean = activeAcousticModel.means[f.key];
+        const std = activeAcousticModel.stds[f.key] || 1;
+        const weight = activeAcousticModel.weights[f.key];
+        const rawVal = Number.isFinite(valuesObj[f.key]) ? valuesObj[f.key] : mean;
+        const zScore = (rawVal - mean) / std;
+        const contrib = weight * zScore;
+        z += contrib;
+        contributions.push({
+          arLabel: f.arName,
+          enLabel: f.enName,
+          subLabel: `${f.key} = ${Number(rawVal).toPrecision(4)}`,
+          contrib
+        });
+      }
+
+      const prob = sigmoid(z);
+      contributions.sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib));
+      return { z, prob, topItems: contributions.slice(0, 6) };
+    }
+
+    function updateStepBadgesAndTopPills() {
+      const configs = [
+        { num: 1, key: "voice", pillId: "top-pill-voice", pillTextId: "top-pill-voice-text", prefixKey: "topPillVoice" },
+        { num: 2, key: "spiral", pillId: "top-pill-spiral", pillTextId: "top-pill-spiral-text", prefixKey: "topPillSpiral" },
+        { num: 3, key: "tapping", pillId: "top-pill-tapping", pillTextId: "top-pill-tapping-text", prefixKey: "topPillTapping" }
+      ];
+
+      configs.forEach(cfg => {
+        const prob = modalityScores[cfg.key];
+        const badge = document.getElementById(`step-badge-${cfg.num}`);
+        const pill = document.getElementById(cfg.pillId);
+        const pillText = document.getElementById(cfg.pillTextId);
+        const dot = pill.querySelector("span:first-child");
+
+        if (prob === null) {
+          badge.className = "px-2 py-0.5 rounded-lg text-[10px] font-bold bg-slate-100 text-slate-600 shrink-0";
+          badge.textContent = t("notTested");
+          pill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200";
+          dot.className = "w-2 h-2 rounded-full bg-slate-400";
+          pillText.textContent = `${t(cfg.prefixKey)}: ${t("notTested")}`;
+        } else {
+          const pct = (prob * 100).toFixed(1) + "%";
+          const isPos = prob >= currentThreshold;
+          badge.className = isPos
+            ? "mono-num px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-rose-100 text-rose-800 shrink-0"
+            : "mono-num px-2 py-0.5 rounded-lg text-[10px] font-extrabold bg-emerald-100 text-emerald-800 shrink-0";
+          badge.textContent = isPos ? `${t("highTag")} (${pct})` : `${t("healthyTag")} (${pct})`;
+
+          pill.className = isPos
+            ? "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200"
+            : "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+          dot.className = isPos ? "w-2 h-2 rounded-full bg-rose-600" : "w-2 h-2 rounded-full bg-emerald-600";
+          pillText.textContent = `${t(cfg.prefixKey)}: ${pct}`;
+        }
+      });
+    }
+
+    function setActiveDiagnostic(arTitle, enTitle, z, prob, topItems, modalityKey = null) {
+      activeDashboardState = { hasResult: true, arTitle, enTitle, z, prob, items: topItems };
+      if (modalityKey && Object.prototype.hasOwnProperty.call(modalityScores, modalityKey)) {
+        modalityScores[modalityKey] = prob;
+        updateStepBadgesAndTopPills();
+        updateFusionCard();
+      }
+      renderDiagnosticPanel();
+    }
+
+    function resetAllModalities() {
+      modalityScores = { voice: null, spiral: null, tapping: null };
+      updateStepBadgesAndTopPills();
+      updateFusionCard();
+
+      activeDashboardState = { hasResult: false, arTitle: "بانتظار بدء الفحص", enTitle: "Awaiting screening input", z: 0, prob: 0, items: [] };
+      renderDiagnosticPanel();
+
+      clearDrawingCanvas();
+      resetTappingTest();
+      document.getElementById("mic-status-dot").className = "w-2.5 h-2.5 rounded-full bg-slate-500";
+      document.getElementById("mic-status-text").textContent = t("micReady");
+      document.getElementById("mic-kpi-fo").textContent = "— Hz";
+      document.getElementById("mic-kpi-jitter").textContent = "— %";
+      document.getElementById("mic-kpi-shimmer").textContent = "— %";
+      document.getElementById("mic-kpi-hnr").textContent = "— dB";
+      drawIdleOscilloscope();
+      showToast(currentLang === "ar" ? "تمت إعادة تعيين جميع الاختبارات" : "All screening tests reset to neutral", "info");
+    }
+
+    function updateFusionCard() {
+      const weights = { voice: 0.45, spiral: 0.30, tapping: 0.25 };
+      let weightedSum = 0;
+      let totalWeight = 0;
+      let completedCount = 0;
+
+      const updateRow = (key, dotId, scoreId) => {
+        const val = modalityScores[key];
+        const dotEl = document.getElementById(dotId);
+        const scoreEl = document.getElementById(scoreId);
+        if (val === null) {
+          dotEl.className = "w-2 h-2 rounded-full bg-slate-500";
+          scoreEl.className = "mono-num font-bold text-slate-400";
+          scoreEl.textContent = t("notTested");
+        } else {
+          completedCount++;
+          weightedSum += val * weights[key];
+          totalWeight += weights[key];
+          const pct = (val * 100).toFixed(1) + "%";
+          const isHigh = val >= currentThreshold;
+          dotEl.className = isHigh ? "w-2 h-2 rounded-full bg-rose-500" : "w-2 h-2 rounded-full bg-emerald-400";
+          scoreEl.className = isHigh ? "mono-num font-extrabold text-rose-400" : "mono-num font-extrabold text-emerald-400";
+          scoreEl.textContent = isHigh ? `${pct} (${t("highTag")})` : `${pct} (${t("healthyTag")})`;
+        }
+      };
+
+      updateRow("voice", "mod-voice-dot", "mod-voice-score");
+      updateRow("spiral", "mod-spiral-dot", "mod-spiral-score");
+      updateRow("tapping", "mod-tapping-dot", "mod-tapping-score");
+
+      const totalScoreEl = document.getElementById("fusion-total-score");
+      const activeCountEl = document.getElementById("fusion-active-count");
+      const verdictTagEl = document.getElementById("fusion-verdict-tag");
+      const topBannerScore = document.getElementById("top-banner-fused-score");
+
+      if (completedCount === 0) {
+        totalScoreEl.textContent = "—";
+        totalScoreEl.className = "mono-num text-2xl sm:text-3xl font-extrabold text-slate-400";
+        activeCountEl.textContent = t("fusionNoneCount");
+        verdictTagEl.textContent = t("fusionWait");
+        verdictTagEl.className = "text-[10px] font-bold text-slate-400";
+        topBannerScore.textContent = "—";
+        topBannerScore.className = "mono-num text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600";
+      } else {
+        const fusedProb = weightedSum / totalWeight;
+        const pct = (fusedProb * 100).toFixed(1) + "%";
+        const isHigh = fusedProb >= currentThreshold;
+        totalScoreEl.textContent = pct;
+        totalScoreEl.className = isHigh
+          ? "mono-num text-2xl sm:text-3xl font-extrabold text-rose-400"
+          : "mono-num text-2xl sm:text-3xl font-extrabold text-emerald-400";
+        activeCountEl.textContent = t("fusionSomeCount", completedCount);
+        verdictTagEl.textContent = isHigh ? t("fusionHigh") : t("fusionLow");
+        verdictTagEl.className = isHigh ? "text-[11px] font-extrabold text-rose-300" : "text-[11px] font-extrabold text-emerald-300";
+
+        topBannerScore.textContent = pct;
+        topBannerScore.className = isHigh
+          ? "mono-num text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-rose-100 text-rose-800"
+          : "mono-num text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-emerald-100 text-emerald-800";
+      }
+    }
+
+    function onThresholdChange(val) {
+      currentThreshold = parseFloat(val);
+      document.getElementById("threshold-value-label").textContent = `${currentThreshold.toFixed(2)} (${Math.round(currentThreshold * 100)}%)`;
+      updateStepBadgesAndTopPills();
+      renderDiagnosticPanel();
+      updateFusionCard();
+    }
+
+    function renderDiagnosticPanel() {
+      const { hasResult, arTitle, enTitle, z, prob, items } = activeDashboardState;
+      const gaugeArc = document.getElementById("gauge-arc");
+      const angle = -90 + (currentThreshold * 180);
+      document.getElementById("threshold-marker").setAttribute("transform", `rotate(${angle.toFixed(1)}, 110, 110)`);
+
+      const verdictBox = document.getElementById("verdict-box");
+      const verdictDot = document.getElementById("verdict-dot");
+      const verdictTitle = document.getElementById("verdict-title");
+      const verdictSub = document.getElementById("verdict-subtitle");
+      const chartContainer = document.getElementById("top-features-chart");
+
+      if (!hasResult) {
+        document.getElementById("active-case-label").textContent = t("caseWaiting");
+        document.getElementById("log-odds-badge").textContent = "z = —";
+        document.getElementById("gauge-percentage").textContent = "—";
+        document.getElementById("gauge-percentage").className = "mono-num text-3xl sm:text-4xl font-extrabold text-slate-400";
+        gaugeArc.style.strokeDashoffset = "282.74";
+        gaugeArc.style.stroke = "#94a3b8";
+
+        verdictBox.className = "w-full mt-3 p-3 rounded-xl border text-center transition-colors bg-slate-50 border-slate-200 text-slate-700";
+        verdictDot.className = "w-2.5 h-2.5 rounded-full bg-slate-400";
+        verdictTitle.textContent = t("verdictNoneTitle");
+        verdictSub.textContent = t("verdictNoneSub");
+        chartContainer.innerHTML = `<div class="text-center py-4 text-xs text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-200">${t("explainEmpty")}</div>`;
+        return;
+      }
+
+      const pct = (prob * 100).toFixed(1);
+      const isPositive = prob >= currentThreshold;
+      const title = currentLang === "ar" ? arTitle : enTitle;
+
+      document.getElementById("active-case-label").textContent = `${t("casePrefix")} ${title}`;
+      document.getElementById("log-odds-badge").textContent = `z = ${z >= 0 ? "+" : ""}${z.toFixed(2)}`;
+      document.getElementById("gauge-percentage").textContent = `${pct}%`;
+      document.getElementById("gauge-percentage").className = isPositive
+        ? "mono-num text-3xl sm:text-4xl font-extrabold text-rose-600"
+        : "mono-num text-3xl sm:text-4xl font-extrabold text-emerald-600";
+
+      const arcLength = 282.74;
+      const offset = arcLength * (1 - Math.min(Math.max(prob, 0), 1));
+      gaugeArc.style.strokeDashoffset = offset.toFixed(2);
+      gaugeArc.style.stroke = isPositive ? "#e11d48" : "#059669";
+
+      if (isPositive) {
+        verdictBox.className = "w-full mt-3 p-3 rounded-xl border text-center transition-colors bg-rose-50 border-rose-200 text-rose-900";
+        verdictDot.className = "w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping";
+        verdictTitle.textContent = t("verdictPosTitle");
+        verdictSub.textContent = t("verdictPosSub", pct, Math.round(currentThreshold * 100));
+      } else {
+        verdictBox.className = "w-full mt-3 p-3 rounded-xl border text-center transition-colors bg-emerald-50 border-emerald-200 text-emerald-900";
+        verdictDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-600";
+        verdictTitle.textContent = t("verdictNegTitle");
+        verdictSub.textContent = t("verdictNegSub", pct, Math.round(currentThreshold * 100));
+      }
+
+      const maxAbs = Math.max(...items.map(item => Math.abs(item.contrib)), 0.1);
+      chartContainer.innerHTML = items.map(item => {
+        const widthPct = Math.min((Math.abs(item.contrib) / maxAbs) * 100, 100).toFixed(1);
+        const isRisk = item.contrib >= 0;
+        const barColor = isRisk ? "bg-rose-500" : "bg-emerald-500";
+        const badgeColor = isRisk ? "text-rose-700 bg-rose-50" : "text-emerald-700 bg-emerald-50";
+        const sign = item.contrib >= 0 ? "+" : "";
+        const lbl = currentLang === "ar" ? item.arLabel : item.enLabel;
+
+        return `
+          <div class="bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/70">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <div class="truncate pe-2">
+                <span class="font-bold text-slate-800">${lbl}</span>
+                <span class="mono-num text-[10px] text-slate-500 mx-1">(${item.subLabel})</span>
+              </div>
+              <span class="mono-num text-[11px] font-extrabold px-1.5 py-0.5 rounded ${badgeColor} shrink-0">${sign}${item.contrib.toFixed(2)}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-500" style="width: ${widthPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 5. MAIN TAB & INTERACTIVE STEPPER NAVIGATION
+    // =========================================================================
+    function switchMainTab(tabName) {
+      ["interactive", "train", "manual", "text", "file"].forEach(name => {
+        const btn = document.getElementById(`main-tab-btn-${name}`);
+        const panel = document.getElementById(`main-panel-${name}`);
+        const colSpan = name === "file" ? "col-span-2 sm:col-span-1 " : "";
+        if (name === tabName) {
+          btn.className = `${colSpan}py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm transition-all bg-slate-900 text-white shadow-sm cursor-pointer`;
+          panel.classList.remove("hidden");
+        } else {
+          btn.className = `${colSpan}py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm transition-all text-slate-600 hover:bg-slate-100 cursor-pointer`;
+          panel.classList.add("hidden");
+        }
+      });
+
+      if (tabName === "interactive") {
+        requestAnimationFrame(() => {
+          resizeMicCanvas();
+          resizeSpiralCanvas();
+          resizeTappingChart();
+        });
+      } else if (tabName === "train") {
+        requestAnimationFrame(resizeLossCanvas);
+      }
+    }
+
+    function selectInteractiveTest(stepNum) {
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById(`step-btn-${n}`);
+        const num = document.getElementById(`step-num-${n}`);
+        const card = document.getElementById(`test-card-${n}`);
+        if (n === stepNum) {
+          btn.className = "flex items-center justify-between p-3.5 rounded-2xl border-2 border-teal-600 bg-white shadow-sm text-start transition-all cursor-pointer";
+          num.className = "w-8 h-8 rounded-xl bg-teal-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0";
+          card.classList.remove("hidden");
+        } else {
+          btn.className = "flex items-center justify-between p-3.5 rounded-2xl border border-slate-200 bg-white hover:border-slate-300 text-start transition-all cursor-pointer";
+          num.className = "w-8 h-8 rounded-xl bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0";
+          card.classList.add("hidden");
+        }
+      });
+
+      requestAnimationFrame(() => {
+        if (stepNum === 1) resizeMicCanvas();
+        if (stepNum === 2) resizeSpiralCanvas();
+        if (stepNum === 3) resizeTappingChart();
+      });
+    }
+
+    // =========================================================================
+    // 6. TEST 1: LIVE MICROPHONE SCREENING
+    // =========================================================================
+    let isMicRecording = false;
+    let audioCtx = null;
+    let mediaStream = null;
+    let scriptNode = null;
+    let analyserNode = null;
+    let recordedSamples = [];
+    let recordedSampleRate = 44100;
+    let micTimerInterval = null;
+    let micAnimFrame = null;
+
+    function resizeMicCanvas() {
+      const canvas = document.getElementById("mic-oscilloscope");
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawIdleOscilloscope();
+      }
+    }
+
+    function drawIdleOscilloscope(buffer = null, isTremor = false) {
+      const canvas = document.getElementById("mic-oscilloscope");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+      if (!buffer || buffer.length === 0) {
+        ctx.strokeStyle = "#14b8a6";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h / 2);
+        ctx.lineTo(w, h / 2);
+        ctx.stroke();
+        return;
+      }
+
+      ctx.strokeStyle = isTremor ? "#fb7185" : "#34d399";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const step = Math.max(1, Math.floor(buffer.length / w));
+      for (let i = 0; i < w; i++) {
+        const idx = Math.min(i * step, buffer.length - 1);
+        const y = (0.5 - buffer[idx] * 0.45) * h;
+        if (i === 0) ctx.moveTo(i, y);
+        else ctx.lineTo(i, y);
+      }
+      ctx.stroke();
+    }
+
+    async function toggleMicRecording() {
+      if (isMicRecording) {
+        stopMicRecording(true);
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast(currentLang === "ar" ? "المتصفح لا يدعم الميكروفون — استخدم أزرار المحاكاة" : "Microphone unsupported — use simulation buttons", "danger");
+        return;
+      }
+
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: false, noiseSuppression: true, autoGainControl: false }
+        });
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        recordedSampleRate = audioCtx.sampleRate;
+        recordedSamples = [];
+
+        const source = audioCtx.createMediaStreamSource(mediaStream);
+        analyserNode = audioCtx.createAnalyser();
+        analyserNode.fftSize = 2048;
+
+        scriptNode = audioCtx.createScriptProcessor(4096, 1, 1);
+        scriptNode.onaudioprocess = e => {
+          if (!isMicRecording) return;
+          recordedSamples.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+        };
+
+        source.connect(analyserNode);
+        analyserNode.connect(scriptNode);
+        scriptNode.connect(audioCtx.destination);
+
+        isMicRecording = true;
+        document.getElementById("btn-start-mic").className = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer";
+        document.getElementById("btn-start-mic-text").textContent = t("btnStopMic");
+        document.getElementById("mic-status-dot").className = "w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping";
+        document.getElementById("mic-status-text").textContent = t("micRecording");
+
+        const startTime = performance.now();
+        const durationMs = 5000;
+
+        micTimerInterval = setInterval(() => {
+          const elapsed = performance.now() - startTime;
+          const remaining = Math.max(0, (durationMs - elapsed) / 1000);
+          document.getElementById("mic-timer").textContent = `0${remaining.toFixed(1)}s`;
+          if (elapsed >= durationMs) stopMicRecording(true);
+        }, 50);
+
+        const timeData = new Float32Array(analyserNode.fftSize);
+        const renderLoop = () => {
+          if (!isMicRecording) return;
+          analyserNode.getFloatTimeDomainData(timeData);
+          drawIdleOscilloscope(timeData, false);
+
+          let sumSq = 0;
+          for (let i = 0; i < timeData.length; i++) sumSq += timeData[i] * timeData[i];
+          const rms = Math.sqrt(sumSq / timeData.length);
+          const db = Math.max(-60, Math.min(0, 20 * Math.log10(rms + 1e-7)));
+          document.getElementById("mic-volume-bar").style.width = `${Math.round(((db + 60) / 60) * 100)}%`;
+          document.getElementById("mic-db-label").textContent = `${db.toFixed(0)} dB`;
+
+          micAnimFrame = requestAnimationFrame(renderLoop);
+        };
+        renderLoop();
+
+      } catch (err) {
+        showToast(currentLang === "ar" ? "تعذر الوصول للميكروفون — جرّب أزرار المحاكاة" : "Mic permission denied — use simulation buttons", "danger");
+      }
+    }
+
+    function stopMicRecording(analyze = true) {
+      isMicRecording = false;
+      clearInterval(micTimerInterval);
+      cancelAnimationFrame(micAnimFrame);
+
+      if (scriptNode) { try { scriptNode.disconnect(); } catch (e) {} scriptNode = null; }
+      if (analyserNode) { try { analyserNode.disconnect(); } catch (e) {} analyserNode = null; }
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+
+      document.getElementById("btn-start-mic").className = "inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-sm transition cursor-pointer";
+      document.getElementById("btn-start-mic-text").textContent = t("btnStartMic");
+      document.getElementById("mic-status-dot").className = "w-2.5 h-2.5 rounded-full bg-emerald-400";
+      document.getElementById("mic-status-text").textContent = t("micDone");
+      document.getElementById("mic-timer").textContent = "05.0s";
+
+      if (analyze && recordedSamples.length > 0) {
+        const totalLen = recordedSamples.reduce((acc, arr) => acc + arr.length, 0);
+        const merged = new Float32Array(totalLen);
+        let offset = 0;
+        for (const chunk of recordedSamples) {
+          merged.set(chunk, offset);
+          offset += chunk.length;
+        }
+        analyzePCMBuffer(merged, recordedSampleRate);
+      }
+    }
+
+    function analyzePCMBuffer(samples, sampleRate) {
+      const frameSize = Math.floor(sampleRate * 0.032);
+      const hopSize = Math.floor(sampleRate * 0.016);
+      const minLag = Math.floor(sampleRate / 340);
+      const maxLag = Math.floor(sampleRate / 75);
+
+      const pitches = [];
+      const periods = [];
+      const rmsList = [];
+      const hnrs = [];
+
+      for (let start = 0; start + frameSize < samples.length; start += hopSize) {
+        let energy = 0;
+        for (let i = 0; i < frameSize; i++) {
+          const s = samples[start + i];
+          energy += s * s;
+        }
+        const rms = Math.sqrt(energy / frameSize);
+        if (rms < 0.015) continue;
+
+        const corrs = new Float32Array(maxLag + 2);
+        let bestLag = -1;
+        let bestCorr = 0;
+
+        for (let lag = minLag; lag <= maxLag + 1 && lag < frameSize; lag++) {
+          let sum = 0;
+          for (let i = 0; i < frameSize - lag; i++) {
+            sum += samples[start + i] * samples[start + i + lag];
+          }
+          const normCorr = sum / (energy + 1e-9);
+          corrs[lag] = normCorr;
+          if (lag >= minLag && lag <= maxLag && normCorr > bestCorr) {
+            bestCorr = normCorr;
+            bestLag = lag;
+          }
+        }
+
+        if (bestLag > minLag && bestLag < maxLag && bestCorr > 0.55) {
+          const y0 = corrs[bestLag - 1];
+          const y1 = corrs[bestLag];
+          const y2 = corrs[bestLag + 1];
+          const denom = (y0 - 2 * y1 + y2);
+          const delta = Math.abs(denom) > 1e-9 ? 0.5 * (y0 - y2) / denom : 0;
+          const refinedLag = bestLag + Math.max(-0.5, Math.min(0.5, delta));
+
+          const f0 = sampleRate / refinedLag;
+          pitches.push(f0);
+          periods.push(1 / f0);
+          rmsList.push(rms);
+          const clampedCorr = Math.min(0.999, Math.max(0.15, bestCorr));
+          hnrs.push(10 * Math.log10(clampedCorr / (1 - clampedCorr)));
+        }
+      }
+
+      if (pitches.length < 8) {
+        showToast(currentLang === "ar" ? "لم يتم التقاط صوت واضح كافٍ (انطق 'آاا' بصوت أوضح)" : "Insufficient vocal signal detected — sustain 'Ahhh' clearly", "danger");
+        return;
+      }
+
+      const trim = Math.floor(pitches.length * 0.1);
+      const corePitches = pitches.slice(trim, pitches.length - trim);
+      const corePeriods = periods.slice(trim, periods.length - trim);
+      const coreRms = rmsList.slice(trim, rmsList.length - trim);
+
+      const meanFo = corePitches.reduce((a, b) => a + b, 0) / corePitches.length;
+      let diffSum = 0;
+      for (let i = 1; i < corePeriods.length; i++) diffSum += Math.abs(corePeriods[i] - corePeriods[i - 1]);
+      const meanPeriod = corePeriods.reduce((a, b) => a + b, 0) / corePeriods.length;
+      const jitterPct = (diffSum / (corePeriods.length - 1)) / meanPeriod * 100;
+
+      let ampDiffSum = 0;
+      for (let i = 1; i < coreRms.length; i++) ampDiffSum += Math.abs(coreRms[i] - coreRms[i - 1]);
+      const meanRms = coreRms.reduce((a, b) => a + b, 0) / coreRms.length;
+      const shimmerPct = (ampDiffSum / (coreRms.length - 1)) / (meanRms + 1e-6) * 100;
+
+      const meanHnr = hnrs.reduce((a, b) => a + b, 0) / hnrs.length;
+
+      document.getElementById("mic-kpi-fo").textContent = `${meanFo.toFixed(1)} Hz`;
+      document.getElementById("mic-kpi-jitter").textContent = `${jitterPct.toFixed(3)} %`;
+      document.getElementById("mic-kpi-shimmer").textContent = `${shimmerPct.toFixed(2)} %`;
+      document.getElementById("mic-kpi-hnr").textContent = `${meanHnr.toFixed(1)} dB`;
+
+      const zJitter = (jitterPct - 0.82) / 0.32;
+      const zShimmer = (shimmerPct - 5.4) / 1.9;
+      const zHnr = (12.8 - meanHnr) / 3.2;
+
+      const z = -0.35 + 1.15 * zJitter + 1.05 * zShimmer + 0.95 * zHnr;
+      const prob = sigmoid(z);
+
+      const items = [
+        { arLabel: "تذبذب التردد الصوتي (Jitter %)", enLabel: "Frequency Jitter (%)", subLabel: `${jitterPct.toFixed(3)}%`, contrib: 1.15 * zJitter },
+        { arLabel: "تذبذب السعة الصوتية (Shimmer %)", enLabel: "Amplitude Shimmer (%)", subLabel: `${shimmerPct.toFixed(2)}%`, contrib: 1.05 * zShimmer },
+        { arLabel: "نقاء التوافقيات للضوضاء (HNR)", enLabel: "Harmonics-to-Noise (HNR)", subLabel: `${meanHnr.toFixed(1)} dB`, contrib: 0.95 * zHnr }
+      ].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib));
+
+      setActiveDiagnostic("التسجيل الصوتي المباشر (الميكروفون)", "Live Microphone Voice Screening", z, prob, items, "voice");
+      showToast(currentLang === "ar" ? `اكتمل الفحص الصوتي: ${(prob * 100).toFixed(1)}%` : `Voice screening complete: ${(prob * 100).toFixed(1)}%`, prob >= currentThreshold ? "danger" : "success");
+    }
+
+    function simulateVoiceCapture(mode) {
+      const sampleRate = 16000;
+      const N = Math.floor(sampleRate * 1.2);
+      const buf = new Float32Array(N);
+      const baseFreq = mode === "parkinsons" ? 122.0 : 196.0;
+      let phase = 0;
+
+      for (let i = 0; i < N; i++) {
+        const t = i / sampleRate;
+        const tremorMod = mode === "parkinsons"
+          ? 1 + 0.032 * Math.sin(2 * Math.PI * 5.2 * t) + (Math.random() - 0.5) * 0.015
+          : 1 + 0.002 * Math.sin(2 * Math.PI * 3.0 * t);
+        const ampMod = mode === "parkinsons"
+          ? 0.65 * (1 + 0.24 * Math.sin(2 * Math.PI * 5.5 * t))
+          : 0.78;
+        phase += (2 * Math.PI * baseFreq * tremorMod) / sampleRate;
+        buf[i] = ampMod * (0.65 * Math.sin(phase) + 0.25 * Math.sin(2 * phase));
+      }
+
+      drawIdleOscilloscope(buf.slice(0, 1200), mode === "parkinsons");
+      document.getElementById("mic-volume-bar").style.width = mode === "parkinsons" ? "72%" : "85%";
+      document.getElementById("mic-db-label").textContent = mode === "parkinsons" ? "-16 dB" : "-11 dB";
+      document.getElementById("mic-status-dot").className = mode === "parkinsons" ? "w-2.5 h-2.5 rounded-full bg-rose-500" : "w-2.5 h-2.5 rounded-full bg-emerald-400";
+      document.getElementById("mic-status-text").textContent = mode === "parkinsons" ? t("micSimPD") : t("micSimHealthy");
+
+      if (mode === "healthy") {
+        const fo = 196.4, jitterPct = 0.31, shimmerPct = 2.15, hnr = 24.2;
+        document.getElementById("mic-kpi-fo").textContent = `${fo.toFixed(1)} Hz`;
+        document.getElementById("mic-kpi-jitter").textContent = `${jitterPct.toFixed(3)} %`;
+        document.getElementById("mic-kpi-shimmer").textContent = `${shimmerPct.toFixed(2)} %`;
+        document.getElementById("mic-kpi-hnr").textContent = `${hnr.toFixed(1)} dB`;
+
+        const zJitter = (jitterPct - 0.82) / 0.32;
+        const zShimmer = (shimmerPct - 5.4) / 1.9;
+        const zHnr = (12.8 - hnr) / 3.2;
+        const z = -0.35 + 1.15 * zJitter + 1.05 * zShimmer + 0.95 * zHnr;
+        const prob = sigmoid(z);
+        const items = [
+          { arLabel: "نقاء التوافقيات للضوضاء (HNR)", enLabel: "Harmonics-to-Noise (HNR)", subLabel: `${hnr.toFixed(1)} dB`, contrib: 0.95 * zHnr },
+          { arLabel: "تذبذب التردد الصوتي (Jitter %)", enLabel: "Frequency Jitter (%)", subLabel: `${jitterPct.toFixed(3)}%`, contrib: 1.15 * zJitter },
+          { arLabel: "تذبذب السعة الصوتية (Shimmer %)", enLabel: "Amplitude Shimmer (%)", subLabel: `${shimmerPct.toFixed(2)}%`, contrib: 1.05 * zShimmer }
+        ];
+        setActiveDiagnostic("محاكاة الفحص الصوتي (حالة سليمة)", "Simulated Voice Screening (Healthy)", z, prob, items, "voice");
+      } else {
+        const fo = 121.8, jitterPct = 1.24, shimmerPct = 7.45, hnr = 10.6;
+        document.getElementById("mic-kpi-fo").textContent = `${fo.toFixed(1)} Hz`;
+        document.getElementById("mic-kpi-jitter").textContent = `${jitterPct.toFixed(3)} %`;
+        document.getElementById("mic-kpi-shimmer").textContent = `${shimmerPct.toFixed(2)} %`;
+        document.getElementById("mic-kpi-hnr").textContent = `${hnr.toFixed(1)} dB`;
+
+        const zJitter = (jitterPct - 0.82) / 0.32;
+        const zShimmer = (shimmerPct - 5.4) / 1.9;
+        const zHnr = (12.8 - hnr) / 3.2;
+        const z = -0.35 + 1.15 * zJitter + 1.05 * zShimmer + 0.95 * zHnr;
+        const prob = sigmoid(z);
+        const items = [
+          { arLabel: "تذبذب التردد الصوتي (Jitter %)", enLabel: "Frequency Jitter (%)", subLabel: `${jitterPct.toFixed(3)}%`, contrib: 1.15 * zJitter },
+          { arLabel: "تذبذب السعة الصوتية (Shimmer %)", enLabel: "Amplitude Shimmer (%)", subLabel: `${shimmerPct.toFixed(2)}%`, contrib: 1.05 * zShimmer },
+          { arLabel: "نقاء التوافقيات للضوضاء (HNR)", enLabel: "Harmonics-to-Noise (HNR)", subLabel: `${hnr.toFixed(1)} dB`, contrib: 0.95 * zHnr }
+        ];
+        setActiveDiagnostic("محاكاة الفحص الصوتي (رعاش باركنسون)", "Simulated Voice Screening (PD Tremor)", z, prob, items, "voice");
+      }
+    }
+
+    // =========================================================================
+    // 7. TEST 2: SPIRAL & WAVE MOTOR DRAWING TEST
+    // =========================================================================
+    let drawingShape = "spiral";
+    let isDrawing = false;
+    let userStroke = [];
+
+    function resizeSpiralCanvas() {
+      const canvas = document.getElementById("spiral-canvas");
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        redrawSpiralScene();
+      }
+    }
+
+    function setDrawingShape(shape) {
+      drawingShape = shape;
+      document.getElementById("btn-shape-spiral").className = shape === "spiral"
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      document.getElementById("btn-shape-wave").className = shape === "wave"
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm transition cursor-pointer"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
+      clearDrawingCanvas();
+    }
+
+    function getGuidePoints(w, h) {
+      const pts = [];
+      if (drawingShape === "spiral") {
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.40;
+        const turns = 3;
+        const steps = 360;
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * turns * 2 * Math.PI;
+          const r = (i / steps) * maxR;
+          pts.push({ x: cx + r * Math.cos(theta), y: cy + r * Math.sin(theta) });
+        }
+      } else {
+        const marginX = w * 0.10;
+        const spanW = w * 0.80;
+        const cy = h / 2;
+        const amp = h * 0.28;
+        const cycles = 2.5;
+        const steps = 320;
+        for (let i = 0; i <= steps; i++) {
+          const frac = i / steps;
+          pts.push({
+            x: marginX + frac * spanW,
+            y: cy - amp * Math.sin(frac * cycles * 2 * Math.PI)
+          });
+        }
+      }
+      return pts;
+    }
+
+    function nearestGuideInfo(px, py, guidePts) {
+      let minD2 = Infinity;
+      let bestIdx = 0;
+      for (let i = 0; i < guidePts.length; i++) {
+        const dx = px - guidePts[i].x;
+        const dy = py - guidePts[i].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < minD2) {
+          minD2 = d2;
+          bestIdx = i;
+        }
+      }
+      const g = guidePts[bestIdx];
+      const nextG = guidePts[Math.min(guidePts.length - 1, bestIdx + 1)];
+      const tx = nextG.x - g.x;
+      const ty = nextG.y - g.y;
+      const cross = tx * (py - g.y) - ty * (px - g.x);
+      const dist = Math.sqrt(minD2);
+      return { dist, signedErr: cross >= 0 ? dist : -dist };
+    }
+
+    function redrawSpiralScene() {
+      const canvas = document.getElementById("spiral-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const guidePts = getGuidePoints(w, h);
+      ctx.save();
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      guidePts.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      if (guidePts.length > 0) {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(guidePts[0].x, guidePts[0].y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (userStroke.length > 1) {
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 3.5;
+        for (let i = 1; i < userStroke.length; i++) {
+          const p0 = userStroke[i - 1];
+          const p1 = userStroke[i];
+          const err = p1.err || 0;
+          ctx.strokeStyle = err <= 17 ? "#059669" : (err <= 26 ? "#f59e0b" : "#e11d48");
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    function clearDrawingCanvas() {
+      userStroke = [];
+      isDrawing = false;
+      redrawSpiralScene();
+      document.getElementById("spiral-kpi-error").textContent = "— px";
+      document.getElementById("spiral-kpi-tremor").textContent = "—";
+      document.getElementById("spiral-kpi-velocity").textContent = "— px/s";
+      document.getElementById("spiral-kpi-smooth").textContent = "— %";
+    }
+
+    function initSpiralPointerEvents() {
+      const canvas = document.getElementById("spiral-canvas");
+      if (!canvas) return;
+
+      const getPos = e => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height),
+          t: performance.now()
+        };
+      };
+
+      canvas.addEventListener("pointerdown", e => {
+        canvas.setPointerCapture(e.pointerId);
+        isDrawing = true;
+        userStroke = [];
+        const guidePts = getGuidePoints(canvas.width, canvas.height);
+        const pos = getPos(e);
+        const info = nearestGuideInfo(pos.x, pos.y, guidePts);
+        pos.err = info.dist;
+        pos.signedErr = info.signedErr;
+        userStroke.push(pos);
+        redrawSpiralScene();
+      });
+
+      canvas.addEventListener("pointermove", e => {
+        if (!isDrawing) return;
+        const guidePts = getGuidePoints(canvas.width, canvas.height);
+        const pos = getPos(e);
+        const info = nearestGuideInfo(pos.x, pos.y, guidePts);
+        pos.err = info.dist;
+        pos.signedErr = info.signedErr;
+        userStroke.push(pos);
+        redrawSpiralScene();
+      });
+
+      const endStroke = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (userStroke.length >= 15) {
+          analyzeDrawingStroke("اختبار الرسم الحلزوني التفاعلي", "Interactive Spiral Drawing Test");
+        }
+      };
+
+      canvas.addEventListener("pointerup", endStroke);
+      canvas.addEventListener("pointercancel", endStroke);
+    }
+
+    function analyzeDrawingStroke(arLabel, enLabel) {
+      if (userStroke.length < 10) return;
+
+      const meanErr = userStroke.reduce((acc, p) => acc + p.err, 0) / userStroke.length;
+      const excessErr = Math.max(0, meanErr - 17.0);
+
+      let totalDist = 0;
+      let radialReversals = 0;
+      let prevRadialVel = 0;
+
+      for (let i = 1; i < userStroke.length; i++) {
+        const dx = userStroke[i].x - userStroke[i - 1].x;
+        const dy = userStroke[i].y - userStroke[i - 1].y;
+        totalDist += Math.hypot(dx, dy);
+
+        const dErr = (userStroke[i].signedErr || 0) - (userStroke[i - 1].signedErr || 0);
+        if (Math.abs(dErr) > 1.2) {
+          if (prevRadialVel !== 0 && Math.sign(dErr) !== Math.sign(prevRadialVel)) {
+            radialReversals++;
+          }
+          prevRadialVel = dErr;
+        }
+      }
+
+      const totalTimeSec = Math.max(0.25, (userStroke[userStroke.length - 1].t - userStroke[0].t) / 1000);
+      const meanVelocity = totalDist / totalTimeSec;
+      const oscillationHz = (radialReversals / 2) / totalTimeSec;
+
+      const bandFactor = (oscillationHz >= 3.2 && oscillationHz <= 8.0) ? 1.4 : 0.45;
+      const tremorIndex = Math.min(10, Math.max(0, (oscillationHz * bandFactor) + (excessErr * 0.14)));
+      const smoothness = Math.max(15, Math.min(99, 100 - (tremorIndex * 7.5 + excessErr * 1.1)));
+
+      document.getElementById("spiral-kpi-error").textContent = `${meanErr.toFixed(1)} px`;
+      document.getElementById("spiral-kpi-tremor").textContent = `${tremorIndex.toFixed(2)} / 10`;
+      document.getElementById("spiral-kpi-velocity").textContent = `${meanVelocity.toFixed(0)} px/s`;
+      document.getElementById("spiral-kpi-smooth").textContent = `${smoothness.toFixed(1)} %`;
+
+      const zErr = (excessErr - 4.5) / 4.2;
+      const zTremor = (tremorIndex - 3.6) / 1.4;
+      const zVel = (85 - meanVelocity) / 45;
+      const zSmooth = (70 - smoothness) / 15;
+
+      const z = -0.35 + 1.10 * zErr + 1.35 * zTremor + 0.55 * zVel + 0.75 * zSmooth;
+      const prob = sigmoid(z);
+
+      const items = [
+        { arLabel: "مؤشر الرعاش الترددي (4–7Hz)", enLabel: "4–7Hz Kinetic Tremor Index", subLabel: `${tremorIndex.toFixed(2)} / 10`, contrib: 1.35 * zTremor },
+        { arLabel: "الانحراف الهندسي الزائد", enLabel: "Excess Geometric Deviation", subLabel: `${meanErr.toFixed(1)} px`, contrib: 1.10 * zErr },
+        { arLabel: "نعومة واستقرار المسار", enLabel: "Trajectory Smoothness", subLabel: `${smoothness.toFixed(1)}%`, contrib: 0.75 * zSmooth },
+        { arLabel: "سرعة الرسم (Bradykinesia)", enLabel: "Drawing Velocity (Bradykinesia)", subLabel: `${meanVelocity.toFixed(0)} px/s`, contrib: 0.55 * zVel }
+      ].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib));
+
+      setActiveDiagnostic(arLabel, enLabel, z, prob, items, "spiral");
+      showToast(currentLang === "ar" ? `اكتمل تحليل الرسم: ${(prob * 100).toFixed(1)}%` : `Drawing analysis complete: ${(prob * 100).toFixed(1)}%`, prob >= currentThreshold ? "danger" : "success");
+    }
+
+    function simulateDrawing(mode) {
+      const canvas = document.getElementById("spiral-canvas");
+      resizeSpiralCanvas();
+      const guidePts = getGuidePoints(canvas.width, canvas.height);
+      userStroke = [];
+
+      const dtMs = mode === "parkinsons" ? 26 : 12;
+      let t = performance.now();
+
+      guidePts.forEach((pt, idx) => {
+        const progress = idx / guidePts.length;
+        let offsetX = 0, offsetY = 0;
+
+        if (mode === "parkinsons") {
+          const amp = 11.0 + 9.0 * Math.sin(progress * Math.PI);
+          offsetX = amp * Math.sin(idx * 0.45) + (Math.random() - 0.5) * 4.0;
+          offsetY = amp * Math.cos(idx * 0.48) + (Math.random() - 0.5) * 4.0;
+        } else {
+          offsetX = 2.2 * Math.sin(idx * 0.06) + (Math.random() - 0.5) * 1.2;
+          offsetY = 2.2 * Math.cos(idx * 0.06) + (Math.random() - 0.5) * 1.2;
+        }
+
+        const x = pt.x + offsetX;
+        const y = pt.y + offsetY;
+        const info = nearestGuideInfo(x, y, guidePts);
+        userStroke.push({ x, y, t, err: info.dist, signedErr: info.signedErr });
+        t += dtMs;
+      });
+
+      redrawSpiralScene();
+      if (mode === "parkinsons") {
+        analyzeDrawingStroke("محاكاة رسم حلزوني (رعاش 5Hz)", "Simulated Spiral Drawing (5Hz Tremor)");
+      } else {
+        analyzeDrawingStroke("محاكاة رسم حلزوني (حركة سليمة)", "Simulated Spiral Drawing (Healthy)");
+      }
+    }
+
+    // =========================================================================
+    // 8. TEST 3: FINGER TAPPING & KEYSTROKE DYNAMICS
+    // =========================================================================
+    let tapDurationSec = 15;
+    let tapTestActive = false;
+    let tapTestFinished = false;
+    let tapStartTime = 0;
+    let tapTimerId = null;
+    let tapEvents = [];
+    let activeKeyDown = {};
+
+    function setTappingDuration(sec) {
+      tapDurationSec = sec;
+      [10, 15, 20].forEach(d => {
+        document.getElementById(`tap-dur-${d}`).className = d === sec
+          ? "tap-dur-btn px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-slate-900 shadow-sm cursor-pointer"
+          : "tap-dur-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-600 cursor-pointer";
+      });
+      resetTappingTest();
+    }
+
+    function resetTappingTest() {
+      tapTestActive = false;
+      tapTestFinished = false;
+      clearInterval(tapTimerId);
+      tapEvents = [];
+      activeKeyDown = {};
+      document.getElementById("tapping-countdown").textContent = `${tapDurationSec.toFixed(1)}s`;
+      document.getElementById("tap-total-counter").textContent = `${t("tapCountPrefix")} 0`;
+      document.getElementById("tap-kpi-freq").textContent = "— Hz";
+      document.getElementById("tap-kpi-cv-val").textContent = "— %";
+      document.getElementById("tap-kpi-dwell").textContent = "— ms";
+      document.getElementById("tap-kpi-fatigue").textContent = "— %";
+      resizeTappingChart();
+    }
+
+    function startTappingSessionIfNeeded() {
+      if (tapTestActive || tapTestFinished) return;
+      tapTestActive = true;
+      tapStartTime = performance.now();
+
+      tapTimerId = setInterval(() => {
+        const elapsedSec = (performance.now() - tapStartTime) / 1000;
+        const rem = Math.max(0, tapDurationSec - elapsedSec);
+        document.getElementById("tapping-countdown").textContent = `${rem.toFixed(1)}s`;
+        if (rem <= 0) finishTappingSession("اختبار النقر الإيقاعي التفاعلي", "Interactive Finger Tapping Test");
+      }, 50);
+    }
+
+    function handlePadDown(side, e) {
+      if (e) e.preventDefault();
+      if (tapTestFinished) resetTappingTest();
+      startTappingSessionIfNeeded();
+
+      const now = performance.now();
+      if (activeKeyDown[side]) return;
+
+      const padEl = document.getElementById(side === "L" ? "tap-pad-left" : "tap-pad-right");
+      if (padEl) padEl.classList.add("tap-pad-active");
+
+      const evt = { side, downTime: now, upTime: null, dwell: 90 };
+      activeKeyDown[side] = evt;
+      tapEvents.push(evt);
+
+      document.getElementById("tap-total-counter").textContent = `${t("tapCountPrefix")} ${tapEvents.length}`;
+      drawTappingChart();
+    }
+
+    function handlePadUp(side, e) {
+      if (e) e.preventDefault();
+      const padEl = document.getElementById(side === "L" ? "tap-pad-left" : "tap-pad-right");
+      if (padEl) padEl.classList.remove("tap-pad-active");
+
+      const evt = activeKeyDown[side];
+      if (evt) {
+        evt.upTime = performance.now();
+        evt.dwell = Math.max(25, Math.min(500, evt.upTime - evt.downTime));
+        delete activeKeyDown[side];
+      }
+    }
+
+    window.addEventListener("keydown", e => {
+      if (e.repeat) return;
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea") return;
+
+      const card3 = document.getElementById("test-card-3");
+      if (!card3 || card3.classList.contains("hidden")) return;
+
+      const k = e.key.toLowerCase();
+      if (k === "f" || e.code === "KeyF") handlePadDown("L");
+      else if (k === "j" || e.code === "KeyJ") handlePadDown("R");
+    });
+
+    window.addEventListener("keyup", e => {
+      const k = e.key.toLowerCase();
+      if (k === "f" || e.code === "KeyF") handlePadUp("L");
+      else if (k === "j" || e.code === "KeyJ") handlePadUp("R");
+    });
+
+    function finishTappingSession(arLabel, enLabel) {
+      tapTestActive = false;
+      tapTestFinished = true;
+      clearInterval(tapTimerId);
+      document.getElementById("tapping-countdown").textContent = "0.0s";
+
+      if (tapEvents.length < 6) return;
+
+      const itis = [];
+      for (let i = 1; i < tapEvents.length; i++) {
+        itis.push(Math.max(45, tapEvents[i].downTime - tapEvents[i - 1].downTime));
+      }
+
+      const meanIti = itis.reduce((a, b) => a + b, 0) / itis.length;
+      const stdIti = Math.sqrt(itis.reduce((acc, v) => acc + Math.pow(v - meanIti, 2), 0) / itis.length);
+      const cvPct = (stdIti / meanIti) * 100;
+
+      const meanDwell = tapEvents.reduce((acc, ev) => acc + ev.dwell, 0) / tapEvents.length;
+      const elapsedSec = Math.max(1, (tapEvents[tapEvents.length - 1].downTime - tapEvents[0].downTime) / 1000);
+      const tapFreq = tapEvents.length / elapsedSec;
+
+      const third = Math.max(2, Math.floor(itis.length / 3));
+      const firstThirdIti = itis.slice(0, third).reduce((a, b) => a + b, 0) / third;
+      const lastThirdIti = itis.slice(-third).reduce((a, b) => a + b, 0) / third;
+      const fatigueDropPct = Math.max(-15, ((lastThirdIti - firstThirdIti) / firstThirdIti) * 100);
+
+      document.getElementById("tap-kpi-freq").textContent = `${tapFreq.toFixed(2)} Hz`;
+      document.getElementById("tap-kpi-cv-val").textContent = `${cvPct.toFixed(1)} %`;
+      document.getElementById("tap-kpi-dwell").textContent = `${meanDwell.toFixed(0)} ms`;
+      document.getElementById("tap-kpi-fatigue").textContent = `${fatigueDropPct >= 0 ? "+" : ""}${fatigueDropPct.toFixed(1)} %`;
+
+      drawTappingChart();
+
+      const zFreq = (2.75 - tapFreq) / 0.75;
+      const zCv = (cvPct - 23.0) / 7.5;
+      const zDwell = (meanDwell - 150.0) / 30.0;
+      const zFatigue = (fatigueDropPct - 16.0) / 9.5;
+
+      const z = -0.35 + 1.20 * zFreq + 1.05 * zCv + 0.90 * zDwell + 0.85 * zFatigue;
+      const prob = sigmoid(z);
+
+      const items = [
+        { arLabel: "معدل النقر الإيقاعي (Hz)", enLabel: "Alternating Tapping Rate (Hz)", subLabel: `${tapFreq.toFixed(2)} Hz`, contrib: 1.20 * zFreq },
+        { arLabel: "تباين الإيقاع الزمني (CV%)", enLabel: "Rhythm Variability (CV%)", subLabel: `${cvPct.toFixed(1)}%`, contrib: 1.05 * zCv },
+        { arLabel: "مدة الضغط / التيبس (Dwell)", enLabel: "Key Dwell Rigidity (ms)", subLabel: `${meanDwell.toFixed(0)} ms`, contrib: 0.90 * zDwell },
+        { arLabel: "تأثير التتابع والإرهاق", enLabel: "Sequence Fatigue Effect", subLabel: `${fatigueDropPct.toFixed(1)}%`, contrib: 0.85 * zFatigue }
+      ].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib));
+
+      setActiveDiagnostic(arLabel, enLabel, z, prob, items, "tapping");
+      showToast(currentLang === "ar" ? `اكتمل تحليل النقر: ${(prob * 100).toFixed(1)}%` : `Tapping analysis complete: ${(prob * 100).toFixed(1)}%`, prob >= currentThreshold ? "danger" : "success");
+    }
+
+    function resizeTappingChart() {
+      const canvas = document.getElementById("tapping-chart-canvas");
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawTappingChart();
+      }
+    }
+
+    function drawTappingChart() {
+      const canvas = document.getElementById("tapping-chart-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (tapEvents.length < 2) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "bold 11px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(t("tapCanvasPlaceholder"), w / 2, h / 2 + 4);
+        return;
+      }
+
+      const itis = [];
+      for (let i = 1; i < tapEvents.length; i++) {
+        itis.push(Math.min(600, Math.max(50, tapEvents[i].downTime - tapEvents[i - 1].downTime)));
+      }
+
+      const maxIti = Math.max(...itis, 350);
+      const barW = Math.max(3, (w - 20) / itis.length - 2);
+
+      itis.forEach((iti, idx) => {
+        const barH = (iti / maxIti) * (h - 18);
+        const x = 10 + idx * ((w - 20) / itis.length);
+        const y = h - barH - 6;
+        ctx.fillStyle = iti <= 260 ? "#059669" : (iti <= 360 ? "#f59e0b" : "#e11d48");
+        ctx.fillRect(x, y, barW, barH);
+      });
+    }
+
+    function simulateTapping(mode) {
+      resetTappingTest();
+      resizeTappingChart();
+      const totalTaps = mode === "parkinsons" ? 32 : 72;
+      let tNow = performance.now();
+
+      for (let i = 0; i < totalTaps; i++) {
+        const progress = i / totalTaps;
+        const side = i % 2 === 0 ? "L" : "R";
+        let iti, dwell;
+        if (mode === "parkinsons") {
+          iti = 340 + progress * 165 + (Math.random() - 0.5) * 140;
+          dwell = 175 + progress * 35 + (Math.random() - 0.5) * 28;
+        } else {
+          iti = 195 + progress * 8 + (Math.random() - 0.5) * 26;
+          dwell = 82 + (Math.random() - 0.5) * 14;
+        }
+        tapEvents.push({ side, downTime: tNow, upTime: tNow + dwell, dwell });
+        tNow += iti;
+      }
+
+      document.getElementById("tap-total-counter").textContent = `${t("tapCountPrefix")} ${tapEvents.length}`;
+      if (mode === "parkinsons") {
+        finishTappingSession("محاكاة النقر (بطء وتيبس باركنسون)", "Simulated Tapping (Bradykinesia)");
+      } else {
+        finishTappingSession("محاكاة النقر (إيقاع سريع وسليم)", "Simulated Tapping (Healthy Rhythm)");
+      }
+    }
+
+    // =========================================================================
+    // 9. REAL IN-BROWSER KAGGLE DATASET TRAINING PIPELINE
+    // =========================================================================
+    let trainingLossHistory = [];
+
+    function resizeLossCanvas() {
+      const canvas = document.getElementById("training-loss-canvas");
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width;
+        canvas.height = rect.height;
+        drawLossCurve();
+      }
+    }
+
+    function drawLossCurve() {
+      const canvas = document.getElementById("training-loss-canvas");
+      if (!canvas || trainingLossHistory.length < 2) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = 24;
+      const maxL = Math.max(...trainingLossHistory);
+      const minL = Math.min(...trainingLossHistory);
+      const spanL = Math.max(0.05, maxL - minL);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, h - pad); ctx.lineTo(w - pad, h - pad); ctx.stroke();
+
+      ctx.strokeStyle = "#0d9488";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      trainingLossHistory.forEach((loss, idx) => {
+        const x = pad + (idx / (trainingLossHistory.length - 1)) * (w - 2 * pad);
+        const y = (h - pad) - ((loss - minL) / spanL) * (h - 2 * pad);
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "bold 10px JetBrains Mono, monospace";
+      ctx.fillText(`Start: ${maxL.toFixed(3)}`, pad + 6, pad + 10);
+      ctx.fillText(`Final: ${minL.toFixed(3)}`, w - pad - 82, h - pad - 8);
+    }
+
+    function computeROCAUC(yTrue, yProbs) {
+      let pos = 0, neg = 0, wins = 0;
+      for (let i = 0; i < yTrue.length; i++) {
+        if (yTrue[i] === 1) pos++;
+        else neg++;
+      }
+      if (pos === 0 || neg === 0) return 0.5;
+      for (let i = 0; i < yTrue.length; i++) {
+        if (yTrue[i] !== 1) continue;
+        for (let j = 0; j < yTrue.length; j++) {
+          if (yTrue[j] !== 0) continue;
+          if (yProbs[i] > yProbs[j]) wins += 1;
+          else if (yProbs[i] === yProbs[j]) wins += 0.5;
+        }
+      }
+      return wins / (pos * neg);
+    }
+
+    function updateTrainKpiLabels() {
+      if (!lastTrainMetrics) return;
+      const m = lastTrainMetrics;
+      document.getElementById("train-kpi-samples").textContent = currentLang === "ar" ? `${m.n} سجل` : `${m.n} rows`;
+      document.getElementById("train-kpi-balance").textContent = currentLang === "ar" ? `مصاب: ${m.nPos} | سليم: ${m.nNeg}` : `PD: ${m.nPos} | Healthy: ${m.nNeg}`;
+      document.getElementById("train-kpi-bal-acc").textContent = `${(m.balAcc * 100).toFixed(1)}%`;
+      document.getElementById("train-kpi-recall").textContent = `${(m.recall * 100).toFixed(1)}%`;
+      document.getElementById("train-kpi-spec").textContent = `${(m.spec * 100).toFixed(1)}%`;
+      document.getElementById("train-kpi-auc").textContent = m.auc.toFixed(3);
+      document.getElementById("train-kpi-calib").textContent = `${m.hProb.toFixed(1)}% / ${m.pProb.toFixed(1)}%`;
+      document.getElementById("header-model-badge-text").textContent = `${t("modelBadgePrefix")} ${activeAcousticModel.sourceName}`;
+    }
+
+    function runClassBalancedTraining(XRows, yLabels, sourceLabel) {
+      const n = XRows.length;
+      const d = FEATURE_DEFS.length;
+
+      const means = new Array(d).fill(0);
+      const stds = new Array(d).fill(1);
+      for (let j = 0; j < d; j++) {
+        let sum = 0;
+        for (let i = 0; i < n; i++) sum += XRows[i][j];
+        means[j] = sum / n;
+        let sqSum = 0;
+        for (let i = 0; i < n; i++) sqSum += Math.pow(XRows[i][j] - means[j], 2);
+        stds[j] = Math.sqrt(sqSum / n) || 1;
+      }
+
+      const Z = XRows.map(row => row.map((val, j) => (val - means[j]) / stds[j]));
+
+      const nPos = yLabels.filter(y => y === 1).length;
+      const nNeg = n - nPos;
+      const wPos = nPos > 0 ? n / (2 * nPos) : 1.0;
+      const wNeg = nNeg > 0 ? n / (2 * nNeg) : 1.0;
+
+      const weights = new Array(d).fill(0);
+      let intercept = 0;
+      const epochs = 350;
+      const lr = 0.08;
+      const l2Lambda = 0.15;
+      trainingLossHistory = [];
+
+      for (let ep = 0; ep < epochs; ep++) {
+        const gradW = new Array(d).fill(0);
+        let gradB = 0;
+        let totalLoss = 0;
+        let totalWeightSum = 0;
+
+        for (let i = 0; i < n; i++) {
+          let zVal = intercept;
+          for (let j = 0; j < d; j++) zVal += weights[j] * Z[i][j];
+          const p = sigmoid(zVal);
+          const y = yLabels[i];
+          const sampleW = y === 1 ? wPos : wNeg;
+
+          const err = sampleW * (p - y);
+          gradB += err;
+          for (let j = 0; j < d; j++) gradW[j] += err * Z[i][j];
+
+          const eps = 1e-7;
+          totalLoss += -sampleW * (y * Math.log(p + eps) + (1 - y) * Math.log(1 - p + eps));
+          totalWeightSum += sampleW;
+        }
+
+        intercept -= lr * (gradB / totalWeightSum);
+        for (let j = 0; j < d; j++) {
+          weights[j] -= lr * ((gradW[j] / totalWeightSum) + l2Lambda * weights[j]);
+        }
+
+        if (ep % 5 === 0 || ep === epochs - 1) {
+          trainingLossHistory.push(totalLoss / totalWeightSum);
+        }
+      }
+
+      activeAcousticModel.sourceName = sourceLabel;
+      activeAcousticModel.intercept = intercept;
+      FEATURE_DEFS.forEach((f, j) => {
+        activeAcousticModel.means[f.key] = means[j];
+        activeAcousticModel.stds[f.key] = stds[j];
+        activeAcousticModel.weights[f.key] = weights[j];
+      });
+
+      let tp = 0, tn = 0, fp = 0, fn = 0;
+      const probs = [];
+      for (let i = 0; i < n; i++) {
+        let zVal = intercept;
+        for (let j = 0; j < d; j++) zVal += weights[j] * Z[i][j];
+        const p = sigmoid(zVal);
+        probs.push(p);
+        const pred = p >= 0.5 ? 1 : 0;
+        if (pred === 1 && yLabels[i] === 1) tp++;
+        else if (pred === 0 && yLabels[i] === 0) tn++;
+        else if (pred === 1 && yLabels[i] === 0) fp++;
+        else fn++;
+      }
+
+      const recall = tp / Math.max(1, tp + fn);
+      const spec = tn / Math.max(1, tn + fp);
+      const balAcc = 0.5 * (recall + spec);
+      const auc = computeROCAUC(yLabels, probs);
+      const hProb = predictAcoustic(PRESETS.healthy).prob * 100;
+      const pProb = predictAcoustic(PRESETS.parkinsons).prob * 100;
+
+      lastTrainMetrics = { n, nPos, nNeg, balAcc, recall, spec, auc, hProb, pProb };
+      updateTrainKpiLabels();
+      renderLearnedWeightsList();
+      resizeLossCanvas();
+    }
+
+    function renderLearnedWeightsList() {
+      const container = document.getElementById("learned-weights-list");
+      if (!container) return;
+      const sorted = [...FEATURE_DEFS]
+        .map(f => ({ key: f.key, label: currentLang === "ar" ? f.arName : f.enName, w: activeAcousticModel.weights[f.key] }))
+        .sort((a, b) => Math.abs(b.w) - Math.abs(a.w))
+        .slice(0, 8);
+
+      container.innerHTML = sorted.map(item => {
+        const isPos = item.w >= 0;
+        const badgeCls = isPos ? "bg-rose-50 text-rose-700 border-rose-200" : "bg-emerald-50 text-emerald-700 border-emerald-200";
+        return `
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 flex items-center justify-between text-xs">
+            <div class="truncate pe-2">
+              <div class="font-bold text-slate-800 truncate">${item.label}</div>
+              <div class="mono-num text-[10px] text-slate-400">${item.key}</div>
+            </div>
+            <span class="mono-num font-extrabold px-2 py-0.5 rounded border ${badgeCls} shrink-0">${item.w >= 0 ? "+" : ""}${item.w.toFixed(3)}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function trainOnEmbeddedOxfordDataset() {
+      const XRows = OXFORD_EMBEDDED_SAMPLES.map(s => s.vals);
+      const yLabels = OXFORD_EMBEDDED_SAMPLES.map(s => s.status);
+      runClassBalancedTraining(XRows, yLabels, "Oxford Dataset");
+      showToast(currentLang === "ar" ? "تم تدريب النموذج بنجاح على بيانات Oxford" : "Model trained successfully on Oxford dataset", "success");
+    }
+
+    function handleTrainFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        if (lines.length < 10) return;
+        const delimiter = lines[0].includes("\t") ? "\t" : (lines[0].includes(";") ? ";" : ",");
+        const headers = lines[0].split(delimiter).map(h => h.trim().toLowerCase().replace(/["']/g, ""));
+        const statusIdx = headers.indexOf("status");
+        if (statusIdx === -1) {
+          showToast(currentLang === "ar" ? "يجب أن يحتوي الملف على عمود status" : "Training file must contain a 'status' column", "danger");
+          return;
+        }
+        const colMap = FEATURE_DEFS.map(f => headers.indexOf(f.key.toLowerCase()));
+        if (colMap.some(idx => idx === -1)) return;
+
+        const XRows = [], yLabels = [];
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(delimiter).map(c => c.trim().replace(/["']/g, ""));
+          if (cols.length <= statusIdx) continue;
+          const st = parseInt(cols[statusIdx], 10);
+          if (st !== 0 && st !== 1) continue;
+          const row = colMap.map(idx => parseFloat(cols[idx]));
+          if (row.some(v => !Number.isFinite(v))) continue;
+          XRows.push(row);
+          yLabels.push(st);
+        }
+        if (XRows.length < 10) return;
+
+        runClassBalancedTraining(XRows, yLabels, file.name);
+        showToast(currentLang === "ar" ? `تم تدريب النموذج على ${XRows.length} سجل من ${file.name}` : `Trained on ${XRows.length} records from ${file.name}`, "success");
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 10. MANUAL 22 BIOMARKERS, TEXT PARSER & BATCH EVALUATION
+    // =========================================================================
+    function buildManualForm() {
+      const container = document.getElementById("feature-groups-container");
+      if (!container) return;
+      container.innerHTML = "";
+
+      for (const grp of FEATURE_GROUPS) {
+        const groupFeatures = FEATURE_DEFS.filter(f => f.group === grp.id);
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200/90 bg-slate-50/50 p-4";
+
+        const grpTitle = currentLang === "ar" ? grp.arTitle : grp.enTitle;
+        const grpDesc = currentLang === "ar" ? grp.arDesc : grp.enDesc;
+
+        let fieldsHtml = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">`;
+        for (const f of groupFeatures) {
+          const safeId = `inp_${f.key.replace(/[^a-zA-Z0-9]/g, "_")}`;
+          const fName = currentLang === "ar" ? f.arName : f.enName;
+          fieldsHtml += `
+            <div class="bg-white p-2.5 rounded-xl border border-slate-200/80 focus-within:border-teal-600 transition">
+              <label for="${safeId}" class="block text-[11px] font-bold text-slate-700 leading-tight mb-1">${fName}</label>
+              <div class="flex items-center justify-between text-[10px] text-slate-400 mono-num mb-1">
+                <span>${f.key}</span>
+                <span>μ=${f.defaultMean}</span>
+              </div>
+              <input id="${safeId}" type="number" step="any" required value="${currentValues[f.key]}"
+                oninput="onManualInputChange('${f.key}', this.value)"
+                class="mono-num w-full text-sm font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:bg-white focus:outline-none" />
+            </div>
+          `;
+        }
+        fieldsHtml += `</div>`;
+        card.innerHTML = `<div><h4 class="text-sm font-extrabold text-slate-800">${grpTitle}</h4><p class="text-[11px] text-slate-500">${grpDesc}</p></div>${fieldsHtml}`;
+        container.appendChild(card);
+      }
+    }
+
+    function syncFormInputsWithValues(valuesObj) {
+      for (const f of FEATURE_DEFS) {
+        const safeId = `inp_${f.key.replace(/[^a-zA-Z0-9]/g, "_")}`;
+        const el = document.getElementById(safeId);
+        if (el && Number.isFinite(valuesObj[f.key])) el.value = valuesObj[f.key];
+      }
+    }
+
+    function onManualInputChange(key, rawStr) {
+      const val = parseFloat(rawStr);
+      if (Number.isFinite(val)) {
+        currentValues[key] = val;
+        const res = predictAcoustic(currentValues);
+        setActiveDiagnostic("إدخال يدوي للمؤشرات الصوتية الـ 22", "Manual 22 Biomarkers Input", res.z, res.prob, res.topItems, null);
+      }
+    }
+
+    function runManualPrediction() {
+      for (const f of FEATURE_DEFS) {
+        const safeId = `inp_${f.key.replace(/[^a-zA-Z0-9]/g, "_")}`;
+        const val = parseFloat(document.getElementById(safeId).value);
+        if (!Number.isFinite(val)) return;
+        currentValues[f.key] = val;
+      }
+      const res = predictAcoustic(currentValues);
+      setActiveDiagnostic("تحليل المؤشرات الصوتية الـ 22", "22 Acoustic Biomarkers Screening", res.z, res.prob, res.topItems, null);
+      showToast(currentLang === "ar" ? `تم الفحص: ${(res.prob * 100).toFixed(1)}%` : `Screening complete: ${(res.prob * 100).toFixed(1)}%`, res.prob >= currentThreshold ? "danger" : "success");
+    }
+
+    function loadPreset(presetKey) {
+      currentValues = { ...PRESETS[presetKey] };
+      syncFormInputsWithValues(currentValues);
+      const res = predictAcoustic(currentValues);
+      if (presetKey === "parkinsons") {
+        setActiveDiagnostic("عينة Oxford لحالة مصابة (Parkinson's)", "Oxford Reference Subject (Parkinson's)", res.z, res.prob, res.topItems, null);
+      } else if (presetKey === "healthy") {
+        setActiveDiagnostic("عينة Oxford لحالة سليمة (Healthy)", "Oxford Reference Subject (Healthy)", res.z, res.prob, res.topItems, null);
+      } else {
+        resetAllModalities();
+      }
+    }
+
+    function fillSampleText(sampleType) {
+      const textarea = document.getElementById("smart-text-input");
+      if (sampleType === "clinical_pd") {
+        textarea.value = currentLang === "ar"
+          ? "تقرير الفحص الصوتي: MDVP:Fo(Hz)=119.992, MDVP:Flo(Hz)=74.997, Jitter(%)=0.00784, Shimmer=0.04374, PPE=0.284654, spread1=-4.813031, spread2=0.266482, DFA=0.815285."
+          : "Acoustic Lab Note: MDVP:Fo(Hz)=119.992, MDVP:Flo(Hz)=74.997, Jitter(%)=0.00784, Shimmer=0.04374, PPE=0.284654, spread1=-4.813031, spread2=0.266482, DFA=0.815285.";
+      } else {
+        const orderedVals = FEATURE_DEFS.map(f => PRESETS.healthy[f.key]).join(",");
+        textarea.value = `phon_R01_S07_1,${orderedVals},0`;
+      }
+      parseAndPredictText();
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function parseAndPredictText() {
+      const rawText = document.getElementById("smart-text-input").value.trim();
+      if (!rawText) return;
+
+      const parsedValues = { ...PRESETS.baseline };
+      const recognizedKeys = new Set();
+      let parseMode = "";
+      const sortedFeatures = [...FEATURE_DEFS].sort((a, b) => b.key.length - a.key.length);
+
+      for (const f of sortedFeatures) {
+        const escapedKey = escapeRegex(f.key);
+        const shortName = f.key.replace(/^MDVP:/i, "").replace(/\(.*\)$/, "");
+        const patterns = [
+          new RegExp(`${escapedKey}\\s*[:=]?\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)`, "i"),
+          new RegExp(`\\b${escapeRegex(shortName)}\\b\\s*[:=]?\\s*([-+]?\\d*\\.?\\d+(?:[eE][-+]?\\d+)?)`, "i")
+        ];
+        for (const rx of patterns) {
+          const match = rawText.match(rx);
+          if (match && match[1] !== undefined) {
+            const num = parseFloat(match[1]);
+            if (Number.isFinite(num)) {
+              parsedValues[f.key] = num;
+              recognizedKeys.add(f.key);
+              break;
+            }
+          }
+        }
+      }
+
+      if (recognizedKeys.size > 0) {
+        parseMode = currentLang === "ar" ? `استخراج نصي (${recognizedKeys.size} من 22 مؤشراً)` : `Text Extraction (${recognizedKeys.size}/22 Biomarkers)`;
+      } else {
+        const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const tokens = lines[lines.length - 1].split(/[\s,;\t]+/).filter(Boolean);
+        const numericTokens = tokens.filter(tok => /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(tok)).map(Number);
+        if (numericTokens.length >= 22) {
+          FEATURE_DEFS.forEach((f, idx) => {
+            parsedValues[f.key] = numericTokens[idx];
+            recognizedKeys.add(f.key);
+          });
+          parseMode = currentLang === "ar" ? `سطر بيانات CSV (${numericTokens.length} قيمة)` : `CSV Row (${numericTokens.length} values)`;
+        } else {
+          showToast(currentLang === "ar" ? "تعذر العثور على المؤشرات في النص" : "No recognizable biomarkers found in text", "danger");
+          return;
+        }
+      }
+
+      currentValues = parsedValues;
+      syncFormInputsWithValues(currentValues);
+      const res = predictAcoustic(currentValues);
+      setActiveDiagnostic(`تحليل النص (${recognizedKeys.size}/22 مؤشر)`, `Parsed Text (${recognizedKeys.size}/22 Biomarkers)`, res.z, res.prob, res.topItems, null);
+
+      document.getElementById("text-parse-summary").classList.remove("hidden");
+      document.getElementById("parse-mode-badge").textContent = parseMode;
+      document.getElementById("parsed-badges-list").innerHTML = FEATURE_DEFS.map(f => {
+        const isParsed = recognizedKeys.has(f.key);
+        const cls = isParsed ? "bg-emerald-50 text-emerald-800 border-emerald-200 font-bold" : "bg-slate-100 text-slate-500 border-slate-200";
+        return `<span class="mono-num px-2 py-1 rounded-lg border text-[11px] ${cls}">${f.key}: ${Number(parsedValues[f.key]).toPrecision(4)}</span>`;
+      }).join("");
+    }
+
+    // Batch File Handling
+    const dropZone = document.getElementById("drop-zone");
+    dropZone.addEventListener("dragover", e => { e.preventDefault(); dropZone.classList.add("border-teal-500", "bg-teal-50/40"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("border-teal-500", "bg-teal-50/40"));
+    dropZone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropZone.classList.remove("border-teal-500", "bg-teal-50/40");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) processUploadedFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(event) {
+      if (event.target.files[0]) processUploadedFile(event.target.files[0]);
+    }
+
+    function processUploadedFile(file) {
+      const reader = new FileReader();
+      reader.onload = e => parseBatchContent(e.target.result, file.name);
+      reader.readAsText(file);
+    }
+
+    function parseBatchContent(text, filename) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return;
+      const delimiter = lines[0].includes("\t") ? "\t" : (lines[0].includes(";") ? ";" : ",");
+      const normHeaders = lines[0].split(delimiter).map(h => h.trim().toLowerCase().replace(/["']/g, ""));
+
+      const colMap = {};
+      FEATURE_DEFS.forEach(f => {
+        const idx = normHeaders.indexOf(f.key.toLowerCase());
+        if (idx !== -1) colMap[f.key] = idx;
+      });
+      if (Object.keys(colMap).length < 5) return;
+
+      const nameColIdx = normHeaders.indexOf("name");
+      const statusColIdx = normHeaders.indexOf("status");
+      batchHasGroundTruth = statusColIdx !== -1;
+      batchFilename = filename;
+
+      const parsedRows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(delimiter).map(c => c.trim().replace(/["']/g, ""));
+        if (cols.length < 5) continue;
+        const rowValues = { ...PRESETS.baseline };
+        let validNums = 0;
+        for (const f of FEATURE_DEFS) {
+          if (colMap[f.key] !== undefined) {
+            const v = parseFloat(cols[colMap[f.key]]);
+            if (Number.isFinite(v)) { rowValues[f.key] = v; validNums++; }
+          }
+        }
+        if (validNums === 0) continue;
+
+        const recordName = (nameColIdx !== -1 && cols[nameColIdx]) ? cols[nameColIdx] : `Record_${String(i).padStart(3, "0")}`;
+        let actualStatus = null;
+        if (batchHasGroundTruth && cols[statusColIdx] !== undefined && cols[statusColIdx] !== "") {
+          const st = parseInt(cols[statusColIdx], 10);
+          if (st === 0 || st === 1) actualStatus = st;
+        }
+        const pred = predictAcoustic(rowValues);
+        parsedRows.push({ index: parsedRows.length + 1, name: recordName, values: rowValues, prob: pred.prob, actualStatus });
+      }
+
+      batchRecords = parsedRows;
+      document.getElementById("batch-results-container").classList.remove("hidden");
+      renderBatchDashboard();
+      showToast(currentLang === "ar" ? `تم فحص ${parsedRows.length} سجل بنجاح` : `Successfully screened ${parsedRows.length} records`, "success");
+    }
+
+    function onBatchThresholdChange(val) {
+      batchThreshold = parseFloat(val);
+      document.getElementById("batch-threshold-label").textContent = batchThreshold.toFixed(2);
+      renderBatchDashboard();
+    }
+
+    function renderBatchDashboard() {
+      const total = batchRecords.length;
+      let posCount = 0, negCount = 0, correct = 0, gtCount = 0;
+
+      batchRecords.forEach(r => {
+        const pred = r.prob >= batchThreshold ? 1 : 0;
+        if (pred === 1) posCount++; else negCount++;
+        if (r.actualStatus !== null) { gtCount++; if (pred === r.actualStatus) correct++; }
+      });
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-filename").textContent = batchFilename;
+      document.getElementById("kpi-positive").textContent = posCount;
+      document.getElementById("kpi-positive-pct").textContent = `${((posCount / total) * 100).toFixed(1)}%`;
+      document.getElementById("kpi-negative").textContent = negCount;
+      document.getElementById("kpi-negative-pct").textContent = `${((negCount / total) * 100).toFixed(1)}%`;
+
+      if (gtCount > 0) {
+        document.getElementById("kpi-accuracy").textContent = `${((correct / gtCount) * 100).toFixed(1)}%`;
+        document.getElementById("kpi-accuracy-note").textContent = currentLang === "ar" ? `مطابقة ${correct} من ${gtCount}` : `Matched ${correct} of ${gtCount}`;
+      } else {
+        document.getElementById("kpi-accuracy").textContent = "—";
+        document.getElementById("kpi-accuracy-note").textContent = currentLang === "ar" ? "لا يوجد عمود status" : "No status column";
+      }
+
+      document.getElementById("batch-table-body").innerHTML = batchRecords.map((r, idx) => {
+        const pred = r.prob >= batchThreshold ? 1 : 0;
+        const pct = (r.prob * 100).toFixed(1);
+        const badge = pred === 1
+          ? `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">${t("badgePos")}</span>`
+          : `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">${t("badgeNeg")}</span>`;
+        const barColor = pred === 1 ? "bg-rose-500" : "bg-emerald-500";
+        let actualCell = `<span class="text-slate-400 text-xs">—</span>`;
+        if (r.actualStatus !== null) {
+          const match = pred === r.actualStatus;
+          actualCell = `<span class="text-xs font-bold ${match ? "text-emerald-700" : "text-rose-700"}">${r.actualStatus === 1 ? t("actualPos") : t("actualNeg")} ${match ? "✓" : "✗"}</span>`;
+        }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 mono-num text-xs text-slate-500">${r.index}</td>
+            <td class="py-2.5 px-4 mono-num text-xs font-bold text-slate-800">${r.name}</td>
+            <td class="py-2.5 px-4">${badge}</td>
+            <td class="py-2.5 px-4">
+              <div class="flex items-center gap-2">
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden"><div class="h-full ${barColor}" style="width:${pct}%"></div></div>
+                <span class="mono-num text-xs font-extrabold w-12 text-end">${pct}%</span>
+              </div>
+            </td>
+            <td class="py-2.5 px-4">${actualCell}</td>
+            <td class="py-2.5 px-4 text-center">
+              <button type="button" onclick="inspectBatchRow(${idx})" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold cursor-pointer">${t("inspectBtn")}</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function inspectBatchRow(idx) {
+      const r = batchRecords[idx];
+      if (!r) return;
+      currentValues = { ...r.values };
+      syncFormInputsWithValues(currentValues);
+      const res = predictAcoustic(currentValues);
+      setActiveDiagnostic(`سجل: ${r.name}`, `Subject: ${r.name}`, res.z, res.prob, res.topItems, null);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function exportBatchCSV() {
+      if (batchRecords.length === 0) return;
+      const headers = currentLang === "ar"
+        ? ["Record_ID", "Subject_Name", "Parkinsons_Probability", "Predicted_Status", "Diagnosis_Label_AR", "Actual_Status"]
+        : ["Record_ID", "Subject_Name", "Parkinsons_Probability", "Predicted_Status", "Diagnosis_Label_EN", "Actual_Status"];
+      const rows = batchRecords.map(r => {
+        const pred = r.prob >= batchThreshold ? 1 : 0;
+        const lbl = pred === 1 ? t("badgePos") : t("badgeNeg");
+        return [r.index, `"${r.name}"`, r.prob.toFixed(6), pred, `"${lbl}"`, r.actualStatus ?? ""].join(",");
+      });
+      const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `parkinsons_screening_report_${currentLang}_${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function loadDemoBatchDataset() {
+      const header = ["name", ...FEATURE_DEFS.map(f => f.key), "status"].join(",");
+      const rows = OXFORD_EMBEDDED_SAMPLES.map(s => [s.name, ...s.vals, s.status].join(","));
+      parseBatchContent([header, ...rows].join("\n"), "oxford_parkinsons_dataset.csv");
+    }
+
+    // =========================================================================
+    // 11. INITIALIZATION
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      buildManualForm();
+      initSpiralPointerEvents();
+      trainOnEmbeddedOxfordDataset();
+
+      // Start completely neutral ("Not Tested") on load
+      updateStepBadgesAndTopPills();
+      updateFusionCard();
+      renderDiagnosticPanel();
+
+      requestAnimationFrame(() => {
+        resizeMicCanvas();
+        resizeSpiralCanvas();
+        resizeTappingChart();
+        resizeLossCanvas();
+      });
+    });
+
+    window.addEventListener("resize", () => {
+      resizeMicCanvas();
+      resizeSpiralCanvas();
+      resizeTappingChart();
+      resizeLossCanvas();
+    });
+  </script>
+</body>
+</html>
